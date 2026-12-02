@@ -91,6 +91,7 @@
       'cursor:pointer;font-family:\'IBM Plex Mono\',monospace;' +
       'font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#8A8D90;text-decoration:none}' +
       '#navdrawer .ddealer:hover{color:#14171A}' +
+      '#navdrawer .ddealer+.ddealer{margin-top:2px}' +
       'header nav{display:none!important}header{position:sticky}';
     document.head.appendChild(css);
 
@@ -138,22 +139,21 @@
         if (isPublic && /(?:^|\/)tdbu(?:\.html)?$/.test(href)) return; /* lives inside the Products group */
         html += '<a class="dlink' + (a.hasAttribute('style') ? ' on' : '') + '" href="' + href + '">' + label + '</a>';
       });
-      /* a LUMIA Home customer gets their own door where "Log in" would be:
-         signed in → Account (+ Log out); has sent a quote request but has no
-         account yet → Create an account (that is what shows the prices) */
-      var isHome = false;
-      if (cta && /trade\.html/.test(cta) && (homeAccount() || homeQuoted())) {
-        isHome = true;
-        cta = homeAccount()
-          ? '<a class="dcta dhome" href="track.html">Account</a>' +
+      /* logged out: the Log in button opens a code box right here in the drawer.
+         It is ALWAYS there (owner, 2026-12-02: "eski log in kısmını aç, bayiler
+         giremiyor" — a browser that held a LUMIA Home account or a quote request
+         used to get Account / Create an account in its place, and a dealer on
+         that browser had no way in). A LUMIA Home customer keeps a small door
+         under it: signed in → Account + Log out; has sent a quote request but
+         has no account yet → Create an account. */
+      if (cta && /trade\.html/.test(cta)) {
+        var home = homeAccount()
+          ? '<a class="ddealer dhome" href="track.html">Account</a>' +
             '<button class="ddealer" id="dlogout" type="button">Log out</button>'
-          : '<a class="dcta dhome" data-create="1" href="roman.html?account=new">Create an account</a>';
-      }
-      /* logged out: the Log in button opens a code box right here in the drawer */
-      if (!isHome && cta && /trade\.html/.test(cta)) {
+          : homeQuoted() ? '<a class="ddealer dhome" data-create="1" href="roman.html?account=new">Create an account</a>' : '';
         cta = '<div id="dlogin" hidden><label for="dlogin-code">Access code</label>' +
           '<input id="dlogin-code" type="text" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Your LUMIA code">' +
-          '<div id="dlogin-err" hidden>That code was not recognized &mdash; check it and try again.</div></div>' + cta;
+          '<div id="dlogin-err" hidden>That code was not recognized &mdash; check it and try again.</div></div>' + cta + home;
       }
       dr.innerHTML = html + '</div>' + cta;
     }
@@ -201,15 +201,16 @@
         else location.reload();
         return;
       }
-      var cta = e.target.closest('.dcta');
-      if (cta && cta.classList.contains('dhome')) {
+      var hm = e.target.closest('.dhome');
+      if (hm) {
         /* on a product page the sign-up opens right here; elsewhere the link
            leads to a product page that opens it */
-        if (cta.hasAttribute('data-create') && window.LUMIA_SHOP) {
+        if (hm.hasAttribute('data-create') && window.LUMIA_SHOP) {
           e.preventDefault(); setOpen(false); window.LUMIA_SHOP.openAccount();
         } else { setOpen(false); }
         return;
       }
+      var cta = e.target.closest('.dcta');
       if (cta) {
         var orig = nav.querySelector('a.partner');
         var loggedOut = orig && /trade\.html$/.test(orig.getAttribute('href') || '');
