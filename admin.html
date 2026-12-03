@@ -437,15 +437,14 @@
           <button class="btn ghost" id="refreshhome" type="button">Refresh</button>
         </div>
         <p style="font-size:13px;color:var(--muted);margin:0 0 14px">End customers who created a LUMIA Home account with their own e-mail and password &mdash; not dealers.
-          Every account has <b>price access</b> from the moment it is created; switch it off (or back on) per account here.
-          Their requests and orders are under <b>Home orders</b>.</p>
+          They never see prices (prices are for dealers only): they send quote requests, which you price under <b>Home orders</b>.</p>
         <div id="hs-accounts"></div>
       </div>
       <!-- a customer got in touch by e-mail/phone: open their account here.
-           It has price access right away; they choose their own password. -->
+           They choose their own password. -->
       <div class="card" id="homeopen">
         <h2 style="font-size:18px;margin-bottom:6px">Open an account for a customer</h2>
-        <p style="font-size:13px;color:var(--muted);margin:0 0 14px">For someone who contacted you. The account gets price access immediately; the customer then opens the sign-up on the site with this same e-mail and sets their own password.</p>
+        <p style="font-size:13px;color:var(--muted);margin:0 0 14px">For someone who contacted you. The customer then opens the sign-up on the site with this same e-mail and sets their own password.</p>
         <div class="row">
           <div><label>Customer name</label><input id="ha-name" type="text" autocomplete="off" style="width:200px"></div>
           <div><label>E-mail</label><input id="ha-email" type="email" autocomplete="off" style="width:240px"></div>
@@ -1957,15 +1956,12 @@
       var list = (d && d.accounts) || [];
       var day = function(x){ return x ? new Date(x).toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'}) : '—'; };
       $('hs-accounts').innerHTML = list.length
-        ? '<table class="oli"><thead><tr><th>Name</th><th>E-mail</th><th>Phone</th><th>Since</th><th>Last seen</th><th>Password</th><th>Price access</th><th></th></tr></thead><tbody>' +
+        ? '<table class="oli"><thead><tr><th>Name</th><th>E-mail</th><th>Phone</th><th>Since</th><th>Last seen</th><th>Password</th><th></th></tr></thead><tbody>' +
           list.map(function(a){
             return '<tr><td>' + esc(a.name || '—') + '</td>' +
               '<td><a href="mailto:' + esc(a.email) + '">' + esc(a.email) + '</a></td>' +
               '<td>' + esc(a.phone || '—') + '</td><td>' + day(a.at) + '</td><td>' + day(a.lastSeen) + '</td>' +
               '<td>' + (a.pass ? 'set' : '<span style="color:var(--muted)">not set</span>') + '</td>' +
-              '<td><span class="status ' + (a.unlocked ? 'pay-paid' : 'st-pend') + '">' + (a.unlocked ? 'Sees prices' : 'Quote only') + '</span> ' +
-                '<button class="btn ghost hs-access" data-email="' + esc(a.email) + '" data-on="' + (a.unlocked ? '1' : '0') + '" type="button" style="padding:5px 10px;font-size:11px">' +
-                (a.unlocked ? 'Remove access' : 'Give access') + '</button></td>' +
               '<td><button class="btn ghost hs-del" data-email="' + esc(a.email) + '" data-name="' + esc(a.name || a.email) + '" type="button" style="padding:5px 10px;font-size:11px;color:#8A2620;border-color:#D9B8B4">Delete</button></td></tr>';
           }).join('') + '</tbody></table>'
         : '<div class="ovempty">No LUMIA Home accounts yet.</div>';
@@ -1975,7 +1971,7 @@
     var del = e.target.closest('.hs-del');
     if(del){
       armConfirm(del, 'This DELETES the account of ' + del.dataset.name + ' — they can no longer log in and their messages are removed. ' +
-        'Their orders are kept. The same e-mail can sign up again; to only hide prices, use Remove access instead.', function(){
+        'Their orders are kept. The same e-mail can sign up again.', function(){
         del.disabled = true;
         api('/api/admin/home-account-delete', 'POST', { email: del.dataset.email }).then(function(d){
           if(d && d.error){ del.disabled = false; note(del, d.error); return; }
@@ -1984,10 +1980,6 @@
       });
       return;
     }
-    var b = e.target.closest('.hs-access'); if(!b) return;
-    b.disabled = true;
-    api('/api/admin/home-account-access', 'POST', { email: b.dataset.email, unlocked: b.dataset.on !== '1' })
-      .then(loadHomeAccounts).catch(function(){ b.disabled = false; });
   });
   $('refreshhome').addEventListener('click', loadHomeAccounts);
   $('ha-save').addEventListener('click', function(){
@@ -2000,7 +1992,7 @@
       b.disabled = false;
       if(d && d.error){ $('hamsg').className = 'msg err'; $('hamsg').textContent = d.error; return; }
       $('hamsg').className = 'msg ok';
-      $('hamsg').textContent = (d.created ? 'Account opened' : 'Account updated') + ' with price access for ' + email + '. ' +
+      $('hamsg').textContent = (d.created ? 'Account opened' : 'Account updated') + ' for ' + email + '. ' +
         (d.pass ? 'They already have a password — they just log in.'
                 : 'Tell them: open lumiashades.com/roman.html?account=new, use this same e-mail and choose a password.');
       $('ha-name').value = ''; $('ha-email').value = ''; $('ha-phone').value = '';

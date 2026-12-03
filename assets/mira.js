@@ -113,19 +113,21 @@ const SAY = {
     /* the first screen on the Roman and drapery pages (Kaan, 2026-11-26): a fabric, a price, a question */
     startersG: ['Help me choose a fabric', 'Quick quote', 'I have a question'],
     guide: {
-      fabricQ: 'Happy to. Three quick choices: the range, how much light comes through, and the colors you’d like to see. I’ll show you everything that matches — the choice is yours.',
+      fabricQ: 'Three quick choices for your fabric.',
       need: 'Pick a color first.',
-      roomsFirst: 'Happy to. First the rooms: which ones is it for, and how many windows in each? Tick them below — one window is fine too. Or type your own list (“living room 3, bedroom 2”).',
-      roomsQ: 'Which rooms is it for, and how many windows in each? Tick them below — one window is fine too. Or type your own list (“living room 3, bedroom 2”).',
+      roomsFirst: 'Which rooms, and how many windows in each?',
+      roomsLive: 'You can still add or remove rooms here.',
+      roomAdded: v => `${v} is added.`, roomFabric: v => `Which fabric for ${v}?`,
+      roomsQ: 'Which rooms, and how many windows in each?',
       roomsGo: 'Continue',
-      got: (r, n) => n === 1 ? 'Got it — one window.' : r === 1 ? `Got it — ${n} windows in one room.` : `Got it — ${r} rooms, ${n} windows in all.`,
-      sameQ: (v, s) => `Every room has ${v} for now. Press Continue to keep it — or tap “${s}” to give a room its own fabric.`,
-      quoteQ: 'Happy to. What size is the window, and how many do you need? If the sizes differ, start with the largest.',
+      got: (r, n) => n === 1 ? 'Got it — one window.' : r === 1 ? `Got it — ${n} windows, one room.` : `Got it — ${r} rooms, ${n} windows.`,
+      sameQ: (v, s) => `Every room has ${v}. Continue, or tap “${s}”.`,
+      quoteQ: 'What size, and how many windows?',
       qSize: 'Window size', qCount: 'How many windows?', qGo: 'Show prices', qNeed: 'Enter the width and the height.',
-      quoteA: n => `Here is where each range starts at that size${n > 1 ? `, for ${n} windows` : ''} — with the options as they are on the page, and free shipping. Tap a range to see its fabrics.`,
+      quoteA: n => `Starting prices at that size${n > 1 ? `, for ${n} windows` : ''}. Tap a range to see its fabrics.`,
       quoteSize: 'Tell me the width and the height and I’ll show you where each range starts.',
       each: 'each', forN: (v, n) => `${v} for ${n}`,
-      askQ: 'Of course — ask me anything. Here is what people ask most:',
+      askQ: 'Ask me anything — or pick one:',
       topics: ['How long does delivery take?', 'What does the guarantee cover?', 'How do I measure?', 'Can I get free swatches?', 'What is the difference between inside and outside mount?'],
     },
     noun: { roman: 'this shade', cellular: 'this shade', pleated: 'this shade', drapery: 'this drapery' },
@@ -178,20 +180,23 @@ const SAY = {
       sizeAsk: pr => pr ? 'Would you like to enter the sizes now, so you see the prices — or choose the fabric first?' : 'Would you like to enter the sizes now, or choose the fabric first?',
       sizeNow: ['Enter the sizes now', 'Every fabric and option then shows its price.', 'One per room, or one per window.'],
       fabricFirst: ['Choose the fabric first', 'The sizes come right after, and the prices with them.', 'The sizes come right after.'],
-      sizeQ: 'Now the sizes. Type them into the list — one per room, or one per window — or tell me one size if they are all the same.',
+      sizeQ: 'Now the sizes.',
       sizeMiss: n => n === 1 ? 'One window still needs a size.' : `${n} windows still need a size.`, sizesIn: 'The sizes are in.', sizeOk: 'Every window has its size — press Continue in the list.',
-      mountMiss: 'Choose inside or outside mount for each size first.', sizeMount: 'Beside each size, choose inside or outside mount.',
+      multi: 'You can choose more than one.',
+      fromSmall: 'Prices shown are for the smallest size.',
+      mountMiss: 'Choose inside or outside mount for each size first.', sizeMount: 'Choose the mount beside each one.',
       colourQ: 'First the color — which one would you like?',
-      fabricQ: 'First the fabric and its color, in three quick choices: the range, how much light it lets through, and the colors you’d like to see. I’ll show you everything that matches — the choice is yours.',
+      fabricQ: 'Now the fabric — three quick choices.',
       darkOne: 'For a dark room I’d add the blackout liner: it goes behind any fabric you like, so the fabric and the color stay your choice. Three quick choices and I’ll show you what we have.',
-      kindSaid: 'Here you go — two more quick choices and I’ll show you what we have.',
+      kindSaid: 'Two more quick choices.',
       famSaid: v => `Two quick choices and I’ll show you the ${v} we have.`, famSet: v => `Done — the color filter now shows ${v}.`,
       famNone: v => `No ${v} in this kind of fabric — try another kind, or pick from the colors below.`,
       hidePrivacy: v => `Sheers are left out for ${v}: at night, with the lights on, people can see through them.`,
       hideSoft: v => `Blackout is left out for ${v}, where you want soft daylight.`,
-      boHint: 'A blackout liner goes behind the fabric you choose — the prices here include it.', boSheer: 'Behind a sheer fabric the liner takes away the see-through look.',
+      boHint: 'Prices include the blackout liner.', boSheer: 'Behind a sheer fabric the liner takes away the see-through look.',
       privacyLiner: v => `For ${v} I’d add the white liner, so nobody can see in.`,
       heatLiner: v => `For ${v} a liner helps keep heat and cold out; if that matters most, our cellular shades insulate best.`,
+      noBoSheer: 'No blackout liner behind a sheer.', boOnly: v => `In ${v} only.`,
       sheerLiner: 'One thing to know: behind a sheer fabric, a blackout liner takes away the see-through look.',
       linerHas: (v, n, rest) => `${v} already ${n > 1 ? 'have their' : 'has its'} blackout liner from the fabric step, so this is for ${rest}.`,
       thisWindow: 'this window', and: 'and',
@@ -200,29 +205,29 @@ const SAY = {
       kind: { budget: ['Budget friendly', 'Our best prices'], classic: ['Classic', 'Mid-range prices'], solid: ['Solids', 'Plain colors'], wool: ['Wool blend', 'Woven with wool'], linen: ['Linen', 'Linen and linen blends'], premium: ['Premium', 'Our finest fabrics'],
         pattern: ['Patterned', 'Stripes and woven motifs'], any: ['Not sure yet', 'Show me all of them'] },
       op: { sheer: ['Sheer', 'The most daylight. At night, with the lights on, people can see in.'], semi: ['Semi-transparent', 'Daylight comes in. At night only shapes show from outside.'], filter: ['Light filtering', 'A soft glow. Nobody can see in, day or night.'],
-        linen: ['Linen', 'Linen and linen blends.'], dim: ['Room darkening', 'Blocks most of the light; the room stays dim, not fully dark.'], blackout: ['Blackout', 'Any fabric here, with a blackout liner behind it.'], any: ['Any', 'Show them all'] },
+        linen: ['Linen', 'Linen and linen blends.'], dim: ['Room darkening', 'Blocks most of the light; the room stays dim, not fully dark.'], blackout: ['Blackout liner', 'Behind the fabric you choose, for a completely dark room. Not for sheers.'], any: ['Any', 'Show them all'] },
       from: v => `from ${v}`, change: 'Change', kindA: 'Range', opA: 'Light', otherFabrics: 'See other fabrics',
       darkHint: v => `${v} should be dark: choose any color you like here — the blackout liner comes up in a moment.`,
       darkLiner: v => `For ${v} I’d add the blackout liner, so the room is properly dark.`,
       darkOnly: v => [`Blackout liner in ${v} only`, 'No liner in the other rooms.'],
       linerMix: (d, p, rest) => [[d ? `Blackout liner in ${d}` : '', p ? `${d ? 'white' : 'White'} liner in ${p}` : ''].filter(Boolean).join(', '), rest ? 'No liner in the other rooms.' : ''],
       fam: { white: 'Whites & creams', beige: 'Beiges & sands', grey: 'Greys', dark: 'Dark tones', blue: 'Blues', green: 'Greens', warm: 'Warm tones', pink: 'Pinks & purples', all: 'Show everything' },
-      scopeAll: 'Same for all rooms', scopeRoom: 'Different for each room', famFirst: 'Pick a color family above to see the fabrics.', none: 'Nothing in that color — try another.',
+      scopeAll: 'Same for all rooms', scopeRoom: 'Different for each room', scopeAllD: 'One choice for every room', scopeRoomD: 'Choose room by room', famFirst: 'Pick a color family above to see the fabrics.', none: 'Nothing in that color — try another.',
       more: n => `Show all ${n}`, allRooms: 'All rooms',
       colourOne: 'The color is yours to choose — here is what it comes in.',
       colourAll: n => `All ${n} colors`, cont: 'Continue', colourNeed: 'Pick a color for each one first.', pick: 'color to choose',
       included: 'included', same: 'same price', plus: (v, n) => n > 1 ? `+${v} for all ${n}` : `+${v}`, less: (v, n) => n > 1 ? `−${v} for all ${n}` : `−${v}`,
-      done: 'That is everything. Here is your order — sizes and quantities can still be changed in the list.',
+      done: 'All set — here is your order.',
       mount: { q: 'Where will they hang?', Inside: ['Inside the window frame', 'A clean, built-in look.'], Outside: ['Outside, on the wall', 'Covers the whole opening and blocks more light at the edges.'] },
       fold: { q: 'What look would you like?', 'Back rods': ['Flat and clean', 'Smooth fabric with crisp, even folds.'], 'Front rods': ['With slim rods', 'Fine horizontal lines across the fabric — a tailored look.'],
         'Hobbled': ['Soft waves', 'Folds that cascade all the way down.'], 'Relaxed': ['Relaxed', 'A gentle curve at the bottom, easy and casual.'], 'Flat': ['One smooth panel', 'No rods across the fabric. With a cord loop or a motor.'] },
-      drive: { q: v => v.loop && v.motor ? `Right now ${v.n > 1 ? 'they are all' : 'it is'} cordless: you lift and lower by hand. You can switch ${v.n > 1 ? 'all ' + v.n : 'it'} to a cord loop for ${v.loop} more, or go motorized for ${v.motor} more.` : 'How would you like to open and close them?',
+      drive: { q: v => 'How should they open and close?',
         Cordless: ['Cordless', 'Lift and lower by hand. Nothing for children to reach.'], loop: ['Cord loop', 'A continuous loop at the side — easy on tall or wide windows.'], Motorized: ['Motorized', 'A remote or your phone. Rechargeable, no visible wiring.'] },
-      tdbu: { q: v => `Top-down bottom-up lets you lower the shade from the top as well as raise it from the bottom: daylight in, privacy kept.${v.price ? ` Adding it to ${v.n > 1 ? 'all ' + v.n : 'this one'} costs ${v.price}.` : ''}`,
+      tdbu: { q: v => 'Add top-down bottom-up?',
         No: ['No, thanks', 'Raise and lower from the bottom only.'], Yes: ['Add top-down bottom-up', 'Open from the top, the bottom, or both.'] },
-      liner: { q: 'A liner keeps the fabric from being seen through from outside and helps it last longer. A blackout liner shuts the light out completely.',
+      liner: { q: 'Add a liner?',
         Unlined: ['No liner', 'The fabric on its own.'], 'White liner': ['White liner — privacy', 'Also called a light-filtering liner: nobody can see in from outside, the light gets a little softer, and the fabric lasts longer.'], 'Blackout liner': ['Blackout liner — no light', 'For rooms that should be completely dark.'] },
-      banding: { q: v => `Last one: would you like edge banding — a colored border down the sides and along the bottom?${v.price ? ` It adds ${v.price}${v.n > 1 ? ' for all ' + v.n : ''}.` : ''}`, None: ['No, thanks', ''] },
+      banding: { q: v => 'Edge banding — a colored border?', None: ['No, thanks', ''] },
       heading: { q: 'How should the top of the drapery look?', 'Wave fold': ['Soft, even waves', 'A modern, relaxed line.'], 'Single pinch pleat': ['Single pleat', 'Light and tailored.'],
         'Double pinch pleat': ['Double pleat', 'A classic, fuller look.'], 'Triple pinch pleat': ['Triple pleat', 'The fullest, most traditional.'], 'Euro pleat': ['Euro pleat', 'Pinched at the very top — crisp.'] },
       panel: { q: 'One panel or a pair?', 'Single panel': ['One panel', 'Stacks to one side.'], 'Pair, centre split': ['A pair', 'Opens from the center.'] },
@@ -265,19 +270,21 @@ const SAY = {
     helloG: 'Hola, soy Mira. ¿En qué puedo ayudarte?',
     startersG: ['Ayúdame a elegir una tela', 'Cotización rápida', 'Tengo una pregunta'],
     guide: {
-      fabricQ: 'Con gusto. Tres pasos rápidos: la gama, cuánta luz deja pasar y los colores que te gustaría ver. Te muestro todo lo que coincide; tú eliges.',
+      fabricQ: 'Tres pasos rápidos para tu tela.',
       need: 'Elige primero un color.',
-      roomsFirst: 'Con gusto. Primero las habitaciones: ¿para cuáles es y cuántas ventanas tiene cada una? Márcalas abajo; una sola ventana también vale. O escribe tu propia lista (“sala 3, dormitorio 2”).',
-      roomsQ: '¿Para qué habitaciones es y cuántas ventanas tiene cada una? Márcalas abajo; una sola ventana también vale. O escribe tu propia lista (“sala 3, dormitorio 2”).',
+      roomsFirst: '¿Qué habitaciones y cuántas ventanas en cada una?',
+      roomsLive: 'Aquí aún puedes añadir o quitar habitaciones.',
+      roomAdded: v => `${v} está en la lista.`, roomFabric: v => `¿Qué tela para ${v}?`,
+      roomsQ: '¿Qué habitaciones y cuántas ventanas en cada una?',
       roomsGo: 'Continuar',
-      got: (r, n) => n === 1 ? 'Entendido: una ventana.' : r === 1 ? `Entendido: ${n} ventanas en una habitación.` : `Entendido: ${r} habitaciones, ${n} ventanas en total.`,
-      sameQ: (v, s) => `Por ahora todas las habitaciones llevan ${v}. Pulsa Continuar para dejarlo así, o toca “${s}” para darle a una su propia tela.`,
-      quoteQ: 'Con gusto. ¿Qué medida tiene la ventana y cuántas necesitas? Si las medidas son distintas, empieza por la más grande.',
+      got: (r, n) => n === 1 ? 'Entendido: una ventana.' : r === 1 ? `Entendido: ${n} ventanas, una habitación.` : `Entendido: ${r} habitaciones, ${n} ventanas.`,
+      sameQ: (v, s) => `Todas llevan ${v}. Continúa, o toca “${s}”.`,
+      quoteQ: '¿Qué medida y cuántas ventanas?',
       qSize: 'Medida de la ventana', qCount: '¿Cuántas ventanas?', qGo: 'Ver precios', qNeed: 'Escribe el ancho y el alto.',
-      quoteA: n => `Aquí tienes desde cuánto empieza cada gama en esa medida${n > 1 ? `, para ${n} ventanas` : ''}: con las opciones tal como están en la página y envío gratis. Toca una gama para ver sus telas.`,
+      quoteA: n => `Precios desde, en esa medida${n > 1 ? `, para ${n} ventanas` : ''}. Toca una gama para ver sus telas.`,
       quoteSize: 'Dime el ancho y el alto y te muestro desde cuánto empieza cada gama.',
       each: 'c/u', forN: (v, n) => `${v} por ${n}`,
-      askQ: 'Claro, pregúntame lo que quieras. Esto es lo que más nos preguntan:',
+      askQ: 'Pregúntame lo que quieras, o elige una:',
       topics: ['¿Cuánto tarda la entrega?', '¿Qué cubre la garantía?', '¿Cómo mido la ventana?', '¿Puedo pedir muestras gratis?', '¿Qué diferencia hay entre montaje interior y exterior?'],
     },
     noun: { roman: 'esta cortina', cellular: 'esta cortina', pleated: 'esta cortina', drapery: 'este cortinaje' },
@@ -330,20 +337,23 @@ const SAY = {
       sizeAsk: pr => pr ? '¿Quieres escribir las medidas ahora, para ver los precios, o prefieres elegir primero la tela?' : '¿Quieres escribir las medidas ahora o prefieres elegir primero la tela?',
       sizeNow: ['Escribir las medidas ahora', 'Así cada tela y cada opción muestra su precio.', 'Una por habitación o una por ventana.'],
       fabricFirst: ['Elegir primero la tela', 'Las medidas vienen justo después, y con ellas los precios.', 'Las medidas vienen justo después.'],
-      sizeQ: 'Ahora las medidas. Escríbelas en la lista (una por habitación o una por ventana), o dime una sola medida si todas son iguales.',
+      sizeQ: 'Ahora las medidas.',
       sizeMiss: n => n === 1 ? 'A una ventana todavía le falta la medida.' : `A ${n} ventanas todavía les falta la medida.`, sizesIn: 'Las medidas ya están.', sizeOk: 'Todas las ventanas tienen medida: pulsa Continuar en la lista.',
-      mountMiss: 'Elige primero montaje interior o exterior para cada medida.', sizeMount: 'Junto a cada medida, elige montaje interior o exterior.',
+      multi: 'Puedes elegir más de una.',
+      fromSmall: 'Los precios son para la medida más pequeña.',
+      mountMiss: 'Elige primero montaje interior o exterior para cada medida.', sizeMount: 'Elige el montaje junto a cada una.',
       colourQ: 'Primero el color: ¿cuál te gustaría?',
-      fabricQ: 'Primero la tela y su color, en tres pasos rápidos: la gama, cuánta luz deja pasar y los colores que te gustaría ver. Te muestro todo lo que coincide; tú eliges.',
+      fabricQ: 'Ahora la tela: tres pasos rápidos.',
       darkOne: 'Para una habitación oscura yo agregaría el forro blackout: va detrás de la tela que te guste, así que la tela y el color los eliges tú. Tres pasos rápidos y te muestro lo que hay.',
-      kindSaid: 'Aquí tienes: dos pasos más y te muestro lo que tenemos.',
+      kindSaid: 'Dos pasos rápidos más.',
       famSaid: v => `Dos pasos rápidos y te muestro lo que tenemos en ${v}.`, famSet: v => `Listo: el filtro de color ahora muestra ${v}.`,
       famNone: v => `No hay ${v} en este tipo de tela; prueba con otro tipo o elige entre los colores de abajo.`,
       hidePrivacy: v => `Dejo fuera las traslúcidas para ${v}: de noche, con las luces encendidas, se ve a través de ellas.`,
       hideSoft: v => `Dejo fuera el blackout para ${v}, donde quieres luz suave.`,
-      boHint: 'Detrás de la tela que elijas va un forro blackout; los precios de aquí ya lo incluyen.', boSheer: 'Detrás de una tela traslúcida, el forro le quita la transparencia.',
+      boHint: 'Los precios incluyen el forro blackout.', boSheer: 'Detrás de una tela traslúcida, el forro le quita la transparencia.',
       privacyLiner: v => `Para ${v} yo agregaría el forro blanco, para que nadie vea hacia adentro.`,
       heatLiner: v => `Para ${v} un forro ayuda contra el calor y el frío; si eso es lo más importante, nuestras cortinas celulares son las que mejor aíslan.`,
+      noBoSheer: 'Sin forro blackout detrás de una tela traslúcida.', boOnly: v => `Solo en ${v}.`,
       sheerLiner: 'Un detalle: detrás de una tela traslúcida, el forro blackout le quita la transparencia.',
       linerHas: (v, n, rest) => `${v} ya ${n > 1 ? 'tienen' : 'tiene'} su forro blackout desde el paso de la tela, así que esto es para ${rest}.`,
       thisWindow: 'esta ventana', and: 'y',
@@ -352,29 +362,29 @@ const SAY = {
       kind: { budget: ['Económicas', 'Nuestros mejores precios'], classic: ['Clásicas', 'Precios intermedios'], solid: ['Lisas', 'Colores lisos'], wool: ['Mezcla de lana', 'Tejida con lana'], linen: ['Lino', 'Lino y mezclas de lino'], premium: ['Premium', 'Nuestras telas más finas'],
         pattern: ['Con diseño', 'Rayas y motivos tejidos'], any: ['Aún no lo sé', 'Muéstramelas todas'] },
       op: { sheer: ['Traslúcida', 'La mayor luz. De noche, con las luces encendidas, se ve hacia adentro.'], semi: ['Semitransparente', 'Entra la luz. De noche, desde afuera solo se ven siluetas.'], filter: ['Filtra la luz', 'Un resplandor suave. Nadie ve hacia adentro, ni de día ni de noche.'],
-        linen: ['Lino', 'Lino y mezclas de lino.'], dim: ['Oscurece', 'Bloquea casi toda la luz; la habitación queda en penumbra, no a oscuras.'], blackout: ['Blackout', 'Cualquier tela de aquí, con un forro blackout detrás.'], any: ['Cualquiera', 'Muéstralas todas'] },
+        linen: ['Lino', 'Lino y mezclas de lino.'], dim: ['Oscurece', 'Bloquea casi toda la luz; la habitación queda en penumbra, no a oscuras.'], blackout: ['Forro blackout', 'Detrás de la tela que elijas, para una habitación a oscuras. No para telas traslúcidas.'], any: ['Cualquiera', 'Muéstralas todas'] },
       from: v => `desde ${v}`, change: 'Cambiar', kindA: 'Gama', opA: 'Luz', otherFabrics: 'Ver otras telas',
       darkHint: v => `${v} debe quedar a oscuras: elige aquí el color que quieras; el forro blackout aparece en un momento.`,
       darkLiner: v => `Para ${v} yo agregaría el forro blackout, para que quede realmente a oscuras.`,
       darkOnly: v => [`Forro blackout solo en ${v}`, 'Sin forro en las demás habitaciones.'],
       linerMix: (d, p, rest) => [[d ? `Forro blackout en ${d}` : '', p ? `${d ? 'forro' : 'Forro'} blanco en ${p}` : ''].filter(Boolean).join(', '), rest ? 'Sin forro en las demás habitaciones.' : ''],
       fam: { white: 'Blancos y cremas', beige: 'Beiges y arenas', grey: 'Grises', dark: 'Tonos oscuros', blue: 'Azules', green: 'Verdes', warm: 'Tonos cálidos', pink: 'Rosas y morados', all: 'Ver todo' },
-      scopeAll: 'Igual en todas', scopeRoom: 'Distinto por habitación', famFirst: 'Elige arriba una familia de color para ver las telas.', none: 'No hay nada en ese color; prueba con otro.',
+      scopeAll: 'Igual en todas', scopeRoom: 'Distinto por habitación', scopeAllD: 'Una elección para todas', scopeRoomD: 'Elige habitación por habitación', famFirst: 'Elige arriba una familia de color para ver las telas.', none: 'No hay nada en ese color; prueba con otro.',
       more: n => `Ver los ${n}`, allRooms: 'Todas las habitaciones',
       colourOne: 'El color lo eliges tú; estos son los que hay.',
       colourAll: n => `Los ${n} colores`, cont: 'Continuar', colourNeed: 'Elige primero un color para cada una.', pick: 'color por elegir',
       included: 'incluido', same: 'mismo precio', plus: (v, n) => n > 1 ? `+${v} por las ${n}` : `+${v}`, less: (v, n) => n > 1 ? `−${v} por las ${n}` : `−${v}`,
-      done: 'Eso es todo. Aquí está tu pedido; las medidas y cantidades todavía se pueden cambiar en la lista.',
+      done: 'Listo: aquí está tu pedido.',
       mount: { q: '¿Dónde irán colocadas?', Inside: ['Dentro del marco de la ventana', 'Un aspecto limpio e integrado.'], Outside: ['Por fuera, sobre la pared', 'Cubre todo el vano y bloquea más luz en los bordes.'] },
       fold: { q: '¿Qué estilo te gustaría?', 'Back rods': ['Lisa y limpia', 'Tela lisa con pliegues parejos y nítidos.'], 'Front rods': ['Con varillas delgadas', 'Líneas horizontales finas sobre la tela: un aire sastre.'],
         'Hobbled': ['Ondas suaves', 'Pliegues en cascada de arriba abajo.'], 'Relaxed': ['Relajada', 'Una curva suave en la parte baja, natural e informal.'], 'Flat': ['Un solo paño liso', 'Sin varillas a la vista. Con cadena continua o motor.'] },
-      drive: { q: v => v.loop && v.motor ? `Ahora ${v.n > 1 ? 'todas son' : 'es'} sin cordón: se suben y bajan a mano. Puedes pasar ${v.n > 1 ? 'las ' + v.n : 'esta'} a cadena continua por ${v.loop} más, o motorizarlas por ${v.motor} más.` : '¿Cómo te gustaría abrirlas y cerrarlas?',
+      drive: { q: v => '¿Cómo quieres abrirlas y cerrarlas?',
         Cordless: ['Sin cordón', 'Se suben y bajan a mano. Nada al alcance de los niños.'], loop: ['Cadena continua', 'Una cadena al costado: cómoda en ventanas altas o anchas.'], Motorized: ['Motorizada', 'Con control remoto o desde el teléfono. Recargable, sin cables a la vista.'] },
-      tdbu: { q: v => `La apertura superior e inferior permite bajar la cortina desde arriba además de subirla desde abajo: entra luz y se mantiene la privacidad.${v.price ? ` Agregarla a ${v.n > 1 ? 'las ' + v.n : 'esta'} cuesta ${v.price}.` : ''}`,
+      tdbu: { q: v => '¿Añadir apertura superior e inferior?',
         No: ['No, gracias', 'Subir y bajar solo desde abajo.'], Yes: ['Agregar apertura superior e inferior', 'Se abre desde arriba, desde abajo o ambas.'] },
-      liner: { q: 'Un forro evita que la tela se transparente desde afuera y la hace durar más. Un forro blackout bloquea la luz por completo.',
+      liner: { q: '¿Añadir un forro?',
         Unlined: ['Sin forro', 'La tela sola.'], 'White liner': ['Forro blanco: privacidad', 'También llamado forro que filtra la luz: nadie ve hacia adentro, la luz se suaviza un poco y la tela dura más.'], 'Blackout liner': ['Forro blackout: sin luz', 'Para habitaciones que deben quedar totalmente oscuras.'] },
-      banding: { q: v => `La última: ¿quieres ribete, un borde de color a los lados y abajo?${v.price ? ` Suma ${v.price}${v.n > 1 ? ' por las ' + v.n : ''}.` : ''}`, None: ['No, gracias', ''] },
+      banding: { q: v => '¿Ribete: un borde de color?', None: ['No, gracias', ''] },
       heading: { q: '¿Cómo quieres la parte superior del cortinaje?', 'Wave fold': ['Ondas suaves y parejas', 'Una línea moderna y relajada.'], 'Single pinch pleat': ['Pliegue sencillo', 'Ligero y sastre.'],
         'Double pinch pleat': ['Pliegue doble', 'Un aspecto clásico, con más cuerpo.'], 'Triple pinch pleat': ['Pliegue triple', 'El más lleno y tradicional.'], 'Euro pleat': ['Pliegue europeo', 'Pinzado arriba: nítido.'] },
       panel: { q: '¿Un panel o un par?', 'Single panel': ['Un panel', 'Se recoge hacia un lado.'], 'Pair, centre split': ['Un par', 'Se abre desde el centro.'] },
@@ -416,19 +426,21 @@ const SAY = {
     helloG: 'Bonjour, je suis Mira. Que puis-je faire pour vous ?',
     startersG: ['Aidez-moi à choisir un tissu', 'Devis rapide', 'J’ai une question'],
     guide: {
-      fabricQ: 'Volontiers. Trois choix rapides : la gamme, la quantité de lumière qui passe et les couleurs que vous aimeriez voir. Je vous montre tout ce qui correspond. Le choix vous appartient.',
+      fabricQ: 'Trois choix rapides pour votre tissu.',
       need: 'Choisissez d’abord une couleur.',
-      roomsFirst: 'Volontiers. D’abord les pièces : lesquelles, et combien de fenêtres dans chacune ? Cochez-les ci-dessous. Une seule fenêtre convient aussi. Ou écrivez votre propre liste (« salon 3, chambre 2 »).',
-      roomsQ: 'Pour quelles pièces, et combien de fenêtres dans chacune ? Cochez-les ci-dessous. Une seule fenêtre convient aussi. Ou écrivez votre propre liste (« salon 3, chambre 2 »).',
+      roomsFirst: 'Quelles pièces, et combien de fenêtres dans chacune ?',
+      roomsLive: 'Vous pouvez encore ajouter ou retirer des pièces ici.',
+      roomAdded: v => `C’est noté : ${v} est dans la liste.`, roomFabric: v => `Quel tissu pour ${v} ?`,
+      roomsQ: 'Quelles pièces, et combien de fenêtres dans chacune ?',
       roomsGo: 'Continuer',
-      got: (r, n) => n === 1 ? 'C’est noté : une fenêtre.' : r === 1 ? `C’est noté : ${n} fenêtres dans une pièce.` : `C’est noté : ${r} pièces, ${n} fenêtres en tout.`,
-      sameQ: (v, s) => `Pour l’instant, toutes les pièces ont ${v}. Appuyez sur Continuer pour le garder, ou touchez « ${s} » pour donner à une pièce son propre tissu.`,
-      quoteQ: 'Volontiers. Quelles sont les dimensions de la fenêtre, et combien vous en faut-il ? Si les dimensions diffèrent, commencez par la plus grande.',
+      got: (r, n) => n === 1 ? 'C’est noté : une fenêtre.' : r === 1 ? `C’est noté : ${n} fenêtres, une pièce.` : `C’est noté : ${r} pièces, ${n} fenêtres.`,
+      sameQ: (v, s) => `Toutes les pièces ont ${v}. Continuez, ou touchez « ${s} ».`,
+      quoteQ: 'Quelles dimensions, et combien de fenêtres ?',
       qSize: 'Dimensions de la fenêtre', qCount: 'Combien de fenêtres ?', qGo: 'Voir les prix', qNeed: 'Indiquez la largeur et la hauteur.',
-      quoteA: n => `Voici à partir de combien commence chaque gamme pour ces dimensions${n > 1 ? `, pour ${n} fenêtres` : ''} : avec les options telles qu’elles sont sur la page, livraison gratuite. Touchez une gamme pour voir ses tissus.`,
+      quoteA: n => `Prix de départ pour ces dimensions${n > 1 ? `, pour ${n} fenêtres` : ''}. Touchez une gamme pour voir ses tissus.`,
       quoteSize: 'Indiquez-moi la largeur et la hauteur et je vous montre à partir de combien commence chaque gamme.',
       each: 'l’unité', forN: (v, n) => `${v} pour ${n}`,
-      askQ: 'Bien sûr, posez-moi vos questions. Voici ce qu’on nous demande le plus :',
+      askQ: 'Posez votre question, ou choisissez-en une :',
       topics: ['Quel est le délai de livraison ?', 'Que couvre la garantie ?', 'Comment prendre les mesures ?', 'Puis-je recevoir des échantillons gratuits ?', 'Quelle est la différence entre pose intérieure et extérieure ?'],
     },
     noun: { roman: 'ce store', cellular: 'ce store', pleated: 'ce store', drapery: 'ces rideaux' },
@@ -481,20 +493,23 @@ const SAY = {
       sizeAsk: pr => pr ? 'Voulez-vous saisir les dimensions maintenant, pour voir les prix, ou choisir d’abord le tissu ?' : 'Voulez-vous saisir les dimensions maintenant, ou choisir d’abord le tissu ?',
       sizeNow: ['Saisir les dimensions maintenant', 'Chaque tissu et chaque option affiche alors son prix.', 'Une par pièce, ou une par fenêtre.'],
       fabricFirst: ['Choisir d’abord le tissu', 'Les dimensions viennent juste après, et les prix avec.', 'Les dimensions viennent juste après.'],
-      sizeQ: 'Maintenant, les dimensions. Saisissez-les dans la liste (une par pièce, ou une par fenêtre), ou donnez-moi une seule dimension si elles sont toutes identiques.',
+      sizeQ: 'Maintenant les dimensions.',
       sizeMiss: n => n === 1 ? 'Il manque encore les dimensions d’une fenêtre.' : `Il manque encore les dimensions de ${n} fenêtres.`, sizesIn: 'Les dimensions sont saisies.', sizeOk: 'Chaque fenêtre a ses dimensions : appuyez sur Continuer dans la liste.',
-      mountMiss: 'Choisissez d’abord la pose intérieure ou extérieure pour chaque dimension.', sizeMount: 'À côté de chaque dimension, choisissez la pose intérieure ou extérieure.',
+      multi: 'Vous pouvez en choisir plusieurs.',
+      fromSmall: 'Les prix affichés sont pour la plus petite dimension.',
+      mountMiss: 'Choisissez d’abord la pose intérieure ou extérieure pour chaque dimension.', sizeMount: 'Choisissez la pose à côté de chacune.',
       colourQ: 'D’abord la couleur : laquelle souhaitez-vous ?',
-      fabricQ: 'D’abord le tissu et sa couleur, en trois choix rapides : la gamme, la quantité de lumière qu’il laisse passer et les couleurs que vous aimeriez voir. Je vous montre tout ce qui correspond. Le choix vous appartient.',
+      fabricQ: 'Maintenant le tissu : trois choix rapides.',
       darkOne: 'Pour une pièce sombre, j’ajouterais la doublure occultante : elle se place derrière le tissu de votre choix, le tissu et la couleur restent donc les vôtres. Trois choix rapides et je vous montre ce que nous avons.',
-      kindSaid: 'Voici : encore deux choix rapides et je vous montre ce que nous avons.',
+      kindSaid: 'Encore deux choix rapides.',
       famSaid: v => `Deux choix rapides et je vous montre ce que nous avons en ${v}.`, famSet: v => `C’est fait : le filtre de couleur affiche maintenant ${v}.`,
       famNone: v => `Rien en ${v} dans ce type de tissu. Essayez un autre type, ou choisissez parmi les couleurs ci-dessous.`,
       hidePrivacy: v => `Les voilages sont écartés pour ${v} : le soir, lumières allumées, on voit à travers.`,
       hideSoft: v => `L’occultant est écarté pour ${v}, où vous voulez une lumière douce.`,
-      boHint: 'Une doublure occultante se place derrière le tissu choisi. Les prix affichés ici l’incluent.', boSheer: 'Derrière un voilage, la doublure supprime l’effet de transparence.',
+      boHint: 'Les prix incluent la doublure occultante.', boSheer: 'Derrière un voilage, la doublure supprime l’effet de transparence.',
       privacyLiner: v => `Pour ${v}, j’ajouterais la doublure blanche, afin que personne ne voie à l’intérieur.`,
       heatLiner: v => `Pour ${v}, une doublure aide à garder la chaleur et le froid dehors. Si c’est le plus important, nos stores alvéolaires isolent le mieux.`,
+      noBoSheer: 'Pas de doublure occultante derrière un voilage.', boOnly: v => `Seulement pour ${v}.`,
       sheerLiner: 'À savoir : derrière un voilage, une doublure occultante supprime l’effet de transparence.',
       linerHas: (v, n, rest) => `${v} ${n > 1 ? 'ont déjà leur' : 'a déjà sa'} doublure occultante depuis l’étape du tissu. Ceci concerne donc ${rest}.`,
       thisWindow: 'cette fenêtre', and: 'et',
@@ -503,29 +518,29 @@ const SAY = {
       kind: { budget: ['Petit budget', 'Nos meilleurs prix'], classic: ['Classiques', 'Prix intermédiaires'], solid: ['Unis', 'Couleurs unies'], wool: ['Mélange de laine', 'Tissé avec de la laine'], linen: ['Lin', 'Lin et mélanges de lin'], premium: ['Premium', 'Nos plus beaux tissus'],
         pattern: ['À motifs', 'Rayures et motifs tissés'], any: ['Pas encore décidé', 'Tout me montrer'] },
       op: { sheer: ['Voilage', 'Le plus de lumière. Le soir, lumières allumées, on voit à l’intérieur.'], semi: ['Semi-transparent', 'La lumière du jour entre. Le soir, on ne distingue que des silhouettes de l’extérieur.'], filter: ['Tamisant', 'Une lumière douce. Personne ne voit à l’intérieur, de jour comme de nuit.'],
-        linen: ['Lin', 'Lin et mélanges de lin.'], dim: ['Obscurcissant', 'Bloque la plus grande partie de la lumière. La pièce reste sombre, sans être dans le noir complet.'], blackout: ['Occultant', 'N’importe quel tissu, avec une doublure occultante derrière.'], any: ['Tous', 'Tout afficher'] },
+        linen: ['Lin', 'Lin et mélanges de lin.'], dim: ['Obscurcissant', 'Bloque la plus grande partie de la lumière. La pièce reste sombre, sans être dans le noir complet.'], blackout: ['Doublure occultante', 'Derrière le tissu choisi, pour une pièce dans le noir complet. Pas pour les voilages.'], any: ['Tous', 'Tout afficher'] },
       from: v => `à partir de ${v}`, change: 'Modifier', kindA: 'Gamme', opA: 'Lumière', otherFabrics: 'Voir d’autres tissus',
       darkHint: v => `${v} doit être sombre : choisissez ici la couleur que vous voulez. La doublure occultante arrive dans un instant.`,
       darkLiner: v => `Pour ${v}, j’ajouterais la doublure occultante, pour que la pièce soit vraiment sombre.`,
       darkOnly: v => [`Doublure occultante dans ${v} seulement`, 'Pas de doublure dans les autres pièces.'],
       linerMix: (d, p, rest) => [[d ? `Doublure occultante dans ${d}` : '', p ? `${d ? 'doublure' : 'Doublure'} blanche dans ${p}` : ''].filter(Boolean).join(', '), rest ? 'Pas de doublure dans les autres pièces.' : ''],
       fam: { white: 'Blancs et crèmes', beige: 'Beiges et sables', grey: 'Gris', dark: 'Tons sombres', blue: 'Bleus', green: 'Verts', warm: 'Tons chauds', pink: 'Roses et violets', all: 'Tout afficher' },
-      scopeAll: 'Le même partout', scopeRoom: 'Différent par pièce', famFirst: 'Choisissez une famille de couleurs ci-dessus pour voir les tissus.', none: 'Rien dans cette couleur. Essayez-en une autre.',
+      scopeAll: 'Le même partout', scopeRoom: 'Différent par pièce', scopeAllD: 'Un seul choix pour toutes les pièces', scopeRoomD: 'Choisissez pièce par pièce', famFirst: 'Choisissez une famille de couleurs ci-dessus pour voir les tissus.', none: 'Rien dans cette couleur. Essayez-en une autre.',
       more: n => `Afficher les ${n}`, allRooms: 'Toutes les pièces',
       colourOne: 'La couleur, c’est vous qui la choisissez. Voici ce qui existe.',
       colourAll: n => `Les ${n} couleurs`, cont: 'Continuer', colourNeed: 'Choisissez d’abord une couleur pour chacune.', pick: 'couleur à choisir',
       included: 'inclus', same: 'même prix', plus: (v, n) => n > 1 ? `+${v} pour les ${n}` : `+${v}`, less: (v, n) => n > 1 ? `−${v} pour les ${n}` : `−${v}`,
-      done: 'C’est tout. Voici votre commande. Les dimensions et les quantités peuvent encore être modifiées dans la liste.',
+      done: 'C’est prêt : voici votre commande.',
       mount: { q: 'Où seront-ils posés ?', Inside: ['Dans le cadre de la fenêtre', 'Un rendu net et intégré.'], Outside: ['À l’extérieur, sur le mur', 'Couvre toute l’ouverture et bloque davantage la lumière sur les bords.'] },
       fold: { q: 'Quel style souhaitez-vous ?', 'Back rods': ['Plat et net', 'Tissu lisse aux plis nets et réguliers.'], 'Front rods': ['Avec de fines baguettes', 'De fines lignes horizontales sur le tissu, pour un style soigné.'],
         'Hobbled': ['Ondulations douces', 'Des plis en cascade sur toute la hauteur.'], 'Relaxed': ['Détendu', 'Une courbe douce en bas, simple et décontractée.'], 'Flat': ['Un seul panneau lisse', 'Pas de baguettes sur le tissu. Avec chaînette continue ou moteur.'] },
-      drive: { q: v => v.loop && v.motor ? `Pour l’instant, ${v.n > 1 ? 'ils sont tous' : 'il est'} sans cordon : on monte et on descend à la main. Vous pouvez passer ${v.n > 1 ? 'les ' + v.n : 'celui-ci'} à la chaînette continue pour ${v.loop} de plus, ou au moteur pour ${v.motor} de plus.` : 'Comment souhaitez-vous les ouvrir et les fermer ?',
+      drive: { q: v => 'Comment souhaitez-vous les ouvrir et les fermer ?',
         Cordless: ['Sans cordon', 'On monte et on descend à la main. Rien à la portée des enfants.'], loop: ['Chaînette continue', 'Une boucle continue sur le côté, pratique pour les fenêtres hautes ou larges.'], Motorized: ['Motorisé', 'Une télécommande ou votre téléphone. Rechargeable, sans câblage apparent.'] },
-      tdbu: { q: v => `L’ouverture haut-bas permet d’abaisser le store par le haut autant que de le relever par le bas : la lumière entre, l’intimité reste.${v.price ? ` L’ajouter ${v.n > 1 ? 'aux ' + v.n : 'à celui-ci'} coûte ${v.price}.` : ''}`,
+      tdbu: { q: v => 'Ajouter l’ouverture haut-bas ?',
         No: ['Non, merci', 'Monter et descendre par le bas uniquement.'], Yes: ['Ajouter l’ouverture haut-bas', 'Ouvrir par le haut, par le bas, ou les deux.'] },
-      liner: { q: 'Une doublure empêche de voir à travers le tissu depuis l’extérieur et l’aide à durer plus longtemps. Une doublure occultante bloque complètement la lumière.',
+      liner: { q: 'Ajouter une doublure ?',
         Unlined: ['Sans doublure', 'Le tissu seul.'], 'White liner': ['Doublure blanche, pour l’intimité', 'Aussi appelée doublure tamisante : personne ne voit à l’intérieur depuis l’extérieur, la lumière est un peu adoucie et le tissu dure plus longtemps.'], 'Blackout liner': ['Doublure occultante, aucune lumière', 'Pour les pièces qui doivent être complètement sombres.'] },
-      banding: { q: v => `Dernière question : souhaitez-vous un galon de bordure, une bande de couleur sur les côtés et en bas ?${v.price ? ` Il ajoute ${v.price}${v.n > 1 ? ' pour les ' + v.n : ''}.` : ''}`, None: ['Non, merci', ''] },
+      banding: { q: v => 'Un galon de bordure coloré ?', None: ['Non, merci', ''] },
       heading: { q: 'Quel aspect pour le haut des rideaux ?', 'Wave fold': ['Ondulations douces et régulières', 'Une ligne moderne et souple.'], 'Single pinch pleat': ['Pli simple', 'Léger et soigné.'],
         'Double pinch pleat': ['Pli double', 'Un style classique, plus ample.'], 'Triple pinch pleat': ['Pli triple', 'Le plus ample, le plus traditionnel.'], 'Euro pleat': ['Pli européen', 'Pincé tout en haut, très net.'] },
       panel: { q: 'Un panneau ou une paire ?', 'Single panel': ['Un panneau', 'Se range d’un seul côté.'], 'Pair, centre split': ['Une paire', 'S’ouvre par le centre.'] },
@@ -766,14 +781,24 @@ function stepOptions(key){
   if(key === 'heading') return flat(core.options(M.cat, pid, 'heading').map(o => mk(o, { heading: o }, { img: imgs[o] || '' })));
   if(key === 'banding') return core.options(M.cat, pid, 'banding').map(o => mk(o, { banding: o }, o === 'None' ? {} : { dot: BAND_HEX[o] || '#999' }));
   if(key === 'liner'){
-    const rooms = M.project.rooms, have = core.options(M.cat, pid, 'liner');
+    const rooms = M.project.rooms;
     /* a room that took "Blackout" in the fabric step keeps its liner: the answer is for the others */
     const set = rooms.map(r => !!r.linerChosen), some = set.some(Boolean);
+    /* a blackout liner is not offered behind a sheer fabric (Kaan, 2026-11-27): it takes the see-through look away.
+       With sheer and other fabrics in the list it is for the other rooms only, and says so. */
+    const sheer = rooms.map((r, i) => !set[i] && roomOp(r) === 'sheer'), anySheer = sheer.some(Boolean);
+    const have = core.options(M.cat, pid, 'liner').filter(o => o !== 'Blackout liner' || rooms.some((r, i) => !set[i] && !sheer[i]));
     const m = rooms.reduce((k, r, i) => k + (set[i] ? 0 : r.qty), 0);
     const reprice = (o) => { if(some && o.diff != null && Math.abs(o.diff) >= .005) o.price = o.diff > 0 ? L.plus(money(o.diff), m) : L.less(money(-o.diff), m); if(some) o.cur = false; return o; };
-    const list = have.map(o => reprice(some ? mk(o, { liner: o }, { byRoom: (i) => set[i] ? {} : { liner: o } }) : mk(o, { liner: o })));
+    const list = have.map(o => {
+      if(o !== 'Blackout liner' || !anySheer) return reprice(some ? mk(o, { liner: o }, { byRoom: (i) => set[i] ? {} : { liner: o } }) : mk(o, { liner: o }));
+      const x = mk(o, { liner: o }, { byRoom: (i) => set[i] || sheer[i] ? {} : { liner: o } });
+      x.cur = false; x.desc = (x.desc ? x.desc + ' ' : '') + L.boOnly(rooms.filter((r, i) => !set[i] && !sheer[i]).map(r => roomName(r.label)).join(', '));
+      if(x.diff != null && Math.abs(x.diff) >= .005) x.price = x.diff > 0 ? L.plus(money(x.diff), 1) : L.less(money(-x.diff), 1);
+      return x;
+    });
     /* each room what it asked for — blackout where it should be dark, the white liner where it is about privacy: one more way to answer */
-    const want = rooms.map((r, i) => set[i] ? null : r.need === 'dark' && have.indexOf('Blackout liner') !== -1 ? 'Blackout liner' : r.need === 'privacy' && have.indexOf('White liner') !== -1 ? 'White liner' : 'Unlined');
+    const want = rooms.map((r, i) => set[i] ? null : r.need === 'dark' && !sheer[i] && have.indexOf('Blackout liner') !== -1 ? 'Blackout liner' : r.need === 'privacy' && have.indexOf('White liner') !== -1 ? 'White liner' : 'Unlined');
     const open = want.filter(Boolean);
     if(open.some(w => w !== 'Unlined') && open.some(w => w !== open[0])){
       const who = (w) => rooms.filter((r, i) => want[i] === w).map(r => roomName(r.label)).join(', ');
@@ -795,7 +820,7 @@ function stepQuestion(key, opts){
     const who = (f) => M.project.rooms.filter(f).map(r => roomName(r.label)).join(', ');
     const has = who(r => r.linerChosen), dark = who(r => !r.linerChosen && r.need === 'dark'), priv = who(r => !r.linerChosen && r.need === 'privacy'), heat = who(r => !r.linerChosen && r.need === 'heat');
     const sheer = M.project.rooms.some(r => !r.linerChosen && roomOp(r) === 'sheer');
-    return [T.q, has && L.linerHas(has, M.project.rooms.filter(r => r.linerChosen).length, who(r => !r.linerChosen)), dark && L.darkLiner(dark), priv && L.privacyLiner(priv), heat && L.heatLiner(heat), sheer && L.sheerLiner].filter(Boolean).join(' ');
+    return [T.q, has && L.linerHas(has, M.project.rooms.filter(r => r.linerChosen).length, who(r => !r.linerChosen)), dark && L.darkLiner(dark), priv && L.privacyLiner(priv), heat && L.heatLiner(heat), sheer && L.noBoSheer].filter(Boolean).join(' ');
   }
   if(typeof T.q !== 'function') return T.q;
   const price = (v) => { const o = opts.filter(x => x.v === v)[0]; return o && o.diff > 0 ? money(o.diff) : ''; };
@@ -805,7 +830,7 @@ function stepQuestion(key, opts){
   return T.q({ n });
 }
 function optsHTML(opts){
-  return '<div class="mira-opts">' + opts.map((o, i) => '<button type="button" class="mira-opt' + (o.cur ? ' cur' : '') + '" data-i="' + i + '">' +
+  return '<div class="mira-opts">' + opts.map((o, i) => '<button type="button" class="mira-opt' + (o.cur ? ' cur' : '') + '" data-i="' + i + '" data-v="' + esc(o.v) + '">' +
     (o.img ? '<img src="' + esc(o.img) + '" alt="">' : o.dot ? '<span class="dot" style="background:' + o.dot + '"></span>' : '') +
     '<span class="tx"><b>' + esc(o.label) + '</b>' + (o.desc ? '<small>' + esc(o.desc) + '</small>' : '') + '</span>' +
     (o.price ? '<span class="pz">' + esc(o.price) + '</span>' : '') + '</button>').join('') + '</div>';
@@ -898,6 +923,10 @@ const OP_ORDER = ['filter', 'blackout', 'sheer', 'semi', 'linen'];
 const LINEN = ['marlow', 'periscope', 'atmosphere'];
 /* fabrics Mira never lists (Kaan: Hesperia). A customer can still choose one on the page, or ask for it by name. */
 const HIDDEN = ['hesperia'];
+/* a range's "from" price is not taken from these fabrics (Kaan, 2026-11-27): Marlow is a Classic fabric at a Budget
+   price, so Classic starts from its next fabric. Marlow itself is still listed, at its own price. */
+const FROM_SKIP = { classic: ['marlow'] };
+const fromPool = (k, list) => { const skip = FROM_SKIP[k] || [], rest = list.filter(x => skip.indexOf(x.coll) === -1); return rest.length ? rest : list; };
 const KIND_WORDS = [
   ['pattern', /pattern|stripe|striped|print|motif|con diseno|estampad|rayas|desenli|a motifs|rayures|imprime/], ['linen', /\blinen\b|\blino\b|keten|\blin\b/], ['wool', /\bwool|\blana\b|yunlu|\blaine\b/],
   ['budget', /budget|cheap|affordable|inexpensive|economic|barat|ucuz|pas cher|abordable|economique/], ['classic', /\bclassic|\bclasic|\bclassique|\bklasik/], ['premium', /luxur|premium|finest|de lujo|\blujo\b|luks|\bluxe\b|haut de gamme/], ['solid', /\bsolids?\b|plain colou?r|\blisas?\b|duz renk|\bunie?s?\b/],
@@ -1002,15 +1031,18 @@ function colState(){
   return M.col;
 }
 /* the fabrics left after the first two choices */
+/* an answer to the range or to the light question may hold several choices: 'budget+classic', 'sheer+semi' (Kaan) */
+const hasAns = (s, v) => !!s && s.split('+').indexOf(v) !== -1;
 function colourPool(pid, kind, op){
   let list = colourList(pid).filter(x => !x.hidden);                 /* a hidden fabric is never in a list of Mira's own */
-  const hide = hiddenLevels();
-  if(op && hide.indexOf(op) !== -1) return [];
+  const hide = hiddenLevels(), ops = op && op !== 'any' ? op.split('+') : [];
+  if(ops.length && ops.every(o => hide.indexOf(o) !== -1)) return [];
   if(hide.length) list = list.filter(x => hide.indexOf(x.op) === -1);
-  if(kind && kind !== 'any') list = list.filter(x => x.kinds.indexOf(kind) !== -1);
-  /* "Blackout" is every fabric: a blackout liner goes behind the one chosen (Kaan, quiz 3) */
-  if(op === 'linen') list = list.filter(x => x.linen);
-  else if(op && op !== 'any' && op !== 'blackout') list = list.filter(x => x.op === op);
+  if(kind && kind !== 'any'){ const ks = kind.split('+'); list = list.filter(x => ks.some(k => x.kinds.indexOf(k) !== -1)); }
+  /* "Blackout" is every fabric: a blackout liner goes behind the one chosen (Kaan, quiz 3). "Linen" is the linen fabrics. */
+  /* … but never a sheer: a liner behind a sheer takes its see-through look away (Kaan, 2026-11-27) */
+  if(ops.indexOf('blackout') !== -1) list = list.filter(x => x.op !== 'sheer');
+  else if(ops.length) list = list.filter(x => ops.some(o => o === 'linen' ? x.linen : x.op === o));
   return list;
 }
 function opOfColl(pid, coll){ return (colourList(pid).filter(x => x.coll === coll)[0] || {}).op || ''; }
@@ -1031,13 +1063,14 @@ function colourBody(){
   const P = M.project && !M.project.added ? M.project : null;
   const named = pid === 'roman' || pid === 'drapery';                      /* colours with names, across many fabrics */
   let h = '', items = [], asked = true, open = true;                       /* asked: a colour family was chosen; open: the first two choices are made */
-  const priceNum = {};
+  const priceNum = {}, boNum = {};
+  let floor = false;                                                 /* no size is known yet: the prices are those of the smallest size */
   const hint = (text) => '<p class="hint">' + esc(text) + '</p>';
   /* the same colour everywhere, or room by room */
   let scoped = false;
   const scope = () => { scoped = true; if(!P || P.rooms.length < 2) return '';
-    return '<div class="scope"><button type="button" class="md' + (C.mode === 'all' ? ' on' : '') + '" data-mode="all">' + esc(L.scopeAll) + '</button>' +
-      '<button type="button" class="md' + (C.mode === 'room' ? ' on' : '') + '" data-mode="room">' + esc(L.scopeRoom) + '</button></div>' +
+    return '<div class="scope"><button type="button" class="md' + (C.mode === 'all' ? ' on' : '') + '" data-mode="all"><b>' + esc(L.scopeAll) + '</b><small>' + esc(L.scopeAllD) + '</small></button>' +
+      '<button type="button" class="md' + (C.mode === 'room' ? ' on' : '') + '" data-mode="room"><b>' + esc(L.scopeRoom) + '</b><small>' + esc(L.scopeRoomD) + '</small></button></div>' +
       (C.mode === 'room' ? '<div class="rts">' + P.rooms.map((r, i) => '<button type="button" class="rt' + (i === C.room ? ' on' : '') + (r.colourChosen ? ' ok' : '') + '" data-room="' + i + '">' + esc(roomName(r.label)) + '</button>').join('') + '</div>' : ''); };
   /* several rooms: "the same for all" or "different for each room" stands above the three questions (Kaan) */
   if(named && P && P.rooms.length > 1) h += scope();
@@ -1049,20 +1082,30 @@ function colourBody(){
     const opOf = {}; all.forEach(x => { opOf[x.coll] = x.op; });
     /* with "Blackout" the liner is part of the price shown */
     const lined = (id) => C.op === 'blackout' && !C.only && opOf[id] !== 'blackout' ? { liner: 'Blackout liner' } : {};
-    /* what each fabric costs at these sizes, where the page shows prices: the lowest of the windows in question */
+    /* what each fabric costs, where the page shows prices: the lowest of the windows in question. Before any size is
+       known it is the lowest price there is — the smallest size that can be made — so every card can say "from …" (Kaan) */
     if(SHOP.quote){
       const sizes = [];
       if(P) projectWindows(base).forEach(x => { if(x.design && (C.mode !== 'room' || x.i === C.room) && !sizes.some(z => z.w === x.design.w && z.h === x.design.h)) sizes.push({ w: x.design.w, h: x.design.h }); });
-      else sizes.push({ w: base.w, h: base.h });
-      const colls = core.collections(M.cat, pid).map(c => c.id), ask = [];
-      sizes.slice(0, 12).forEach(z => colls.forEach(id => ask.push({ coll: id, sel: Object.assign({ collection: id, colour: core.colours(M.cat, pid, id)[0] }, lined(id)), w: z.w, h: z.h })));
-      (ask.length ? SHOP.quote(ask.map(x => ({ sel: x.sel, w: x.w, h: x.h }))) || [] : []).forEach((v, i) => {
-        if(v != null && (priceNum[ask[i].coll] == null || v < priceNum[ask[i].coll])) priceNum[ask[i].coll] = v;
-      });
+      else if(M.sizeSaid) sizes.push({ w: base.w, h: base.h });
+      if(!sizes.length){ const lim = core.limits(M.cat, base); sizes.push({ w: lim.w[0], h: lim.h[0] }); floor = true; }
+      const colls = core.collections(M.cat, pid).map(c => c.id);
+      const quoteAll = (linerFor, into) => {
+        const ask = [];
+        sizes.slice(0, 12).forEach(z => colls.forEach(id => ask.push({ coll: id, sel: Object.assign({ collection: id, colour: core.colours(M.cat, pid, id)[0] }, linerFor(id)), w: z.w, h: z.h })));
+        (ask.length ? SHOP.quote(ask.map(x => ({ sel: x.sel, w: x.w, h: x.h }))) || [] : []).forEach((v, i) => {
+          if(v != null && (into[ask[i].coll] == null || v < into[ask[i].coll])) into[ask[i].coll] = v;
+        });
+      };
+      quoteAll(lined, priceNum);
+      /* the "Blackout" card of the light question: its price is with the liner behind the fabric */
+      if(C.kind) quoteAll((id) => opOf[id] !== 'blackout' ? { liner: 'Blackout liner' } : {}, boNum);
     }
-    if(P && snap.prices && SHOP.quote && !Object.keys(priceNum).length) h += hint(S().planNoSize);
-    const from = (list) => { let m = null; list.forEach(x => { const v = priceNum[x.coll]; if(v != null && (m == null || v < m)) m = v; }); return m == null ? '' : L.from(money(m)); };
-    const head = (n, text) => '<div class="qh"><i>' + n + '</i>' + esc(text) + '</div>';
+    if(!Object.keys(priceNum).length) floor = false;
+    if(floor) h += hint(L.fromSmall);
+    else if(P && snap.prices && SHOP.quote && !Object.keys(priceNum).length) h += hint(S().planNoSize);
+    const from = (list, num) => { const N = num || priceNum; let m = null; list.forEach(x => { const v = N[x.coll]; if(v != null && (m == null || v < m)) m = v; }); return m == null ? '' : L.from(money(m)); };
+    const head = (n, text, note) => '<div class="qh"><i>' + n + '</i><span>' + esc(text) + (note ? '<small>' + esc(note) + '</small>' : '') + '</span></div>';
     const card = (q, v, words, price, on) => '<button type="button" class="kd' + (on ? ' on' : '') + '" data-q="' + q + '" data-v="' + v + '"><b>' + esc(words[0]) + '</b><small>' + esc(words[1]) + '</small>' + (price ? '<em>' + esc(price) + '</em>' : '') + '</button>';
     const said = (q, title, value) => '<button type="button" class="qa" data-q="' + q + '"><i>✓</i><span>' + esc(title) + colon() + '<b>' + esc(value) + '</b></span><u>' + esc(L.change) + '</u></button>';
     if(C.only){
@@ -1078,23 +1121,24 @@ function colourBody(){
       if(hid.indexOf('sheer') !== -1) h += hint(L.hidePrivacy(who('privacy')));
       if(hid.indexOf('blackout') !== -1) h += hint(L.hideSoft(who('soft')));
       /* 1 — the kind of fabric (only the kinds that still have a fabric) */
-      if(C.kind && C.edit !== 'kind') h += said('kind', L.kindA, L.kind[C.kind][0]);
-      else h += head(1, L.kindQ) + '<div class="ks">' + TIER_ORDER.concat(['any']).filter(k => k === 'any' || colourPool(pid, k, '').length).map(k => {
-        const f = k === 'any' ? '' : from(colourPool(pid, k, ''));
-        return card('kind', k, L.kind[k], f, C.kind === k);
+      /* the questions stay open with their answers marked — nothing folds away (Kaan, 2026-11-27: "kapatma olmasın, açık tut hepsini").
+         Only a kind that came from a typed word ("something striped") has no card, so it shows as a line. */
+      if(C.kind && C.edit !== 'kind' && C.kind.split('+').some(k => k !== 'any' && TIER_ORDER.indexOf(k) === -1)) h += said('kind', L.kindA, C.kind.split('+').map(k => L.kind[k][0]).join(', '));
+      else h += head(1, L.kindQ, L.multi) + '<div class="ks">' + TIER_ORDER.concat(['any']).filter(k => k === 'any' || colourPool(pid, k, '').length).map(k => {
+        const f = k === 'any' ? '' : from(fromPool(k, colourPool(pid, k, '')));
+        return card('kind', k, L.kind[k], f, hasAns(C.kind, k));
       }).join('') + '</div>';
       /* 2 — how much light comes through: only what that kind of fabric has; one level only needs no question */
       if(C.kind && !C.op){ const ops = OP_ORDER.filter(o => colourPool(pid, C.kind, o).length); if(ops.length === 1){ C.op = ops[0]; C.opAuto = true; } }
       if(C.kind){
-        if(C.op && C.edit !== 'op') h += said('op', L.opA, L.op[C.op][0]);
-        else h += head(2, L.opQ) + '<div class="ks">' + OP_ORDER.filter(o => colourPool(pid, C.kind, o).length).concat(['any']).map(o => card('op', o, L.op[o], '', C.op === o)).join('') + '</div>';
+        h += head(2, L.opQ, L.multi) + '<div class="ks">' + OP_ORDER.filter(o => colourPool(pid, C.kind, o).length).concat(['any']).map(o => card('op', o, L.op[o], o === 'any' ? '' : from(colourPool(pid, C.kind, o), o === 'blackout' ? boNum : null), hasAns(C.op, o))).join('') + '</div>';
       }
       /* 3 — the colours to look at: only the families there are; a short list is shown straight away */
       open = !!(C.kind && C.op); asked = false;
       if(open){
         const pool = colourPool(pid, C.kind, C.op), fams = FAM_ORDER.filter(f => pool.some(x => x.fam.indexOf(f) !== -1));
         const fam = C.fam.length ? C.fam : pool.length <= 12 ? ['all'] : [];
-        h += head(3, L.famQ) + '<div class="fams">' + fams.concat(['all']).map(k =>
+        h += head(3, L.famQ, L.multi) + '<div class="fams">' + fams.concat(['all']).map(k =>
           '<button type="button" class="fam' + (fam.indexOf(k) !== -1 ? ' on' : '') + '" data-fam="' + k + '">' + esc(L.fam[k]) + '</button>').join('') + '</div>';
         asked = fam.length > 0;
         items = fam.indexOf('all') !== -1 ? pool : pool.filter(x => x.fam.some(f => fam.indexOf(f) !== -1));
@@ -1114,20 +1158,20 @@ function colourBody(){
     h += '<div class="t">' + esc(c ? tv(c.label) : '') + '</div>';
   }
   const picked = (x) => P ? (C.mode === 'room' ? pickedOf(C.room, x) : P.rooms.every((r, i) => pickedOf(i, x))) : (M.decided.colour === true && base.collection === (x.coll || base.collection) && base.colour === x.code);
-  const shown = items.slice(0, C.limit);
+  const shown = items;                                               /* every match at once: there is no "Show all" to press (Kaan, 2026-11-27) */
   if(!open){ /* the first two choices come first */ }
   else if(named && !asked) h += '<p class="hint">' + esc(L.famFirst) + '</p>';
   else if(!items.length) h += '<p class="hint">' + esc(L.none) + '</p>';
   else h += '<div class="sws">' + shown.map(x => '<button type="button" class="sw' + (picked(x) ? ' on' : '') + '" data-coll="' + esc(x.coll) + '" data-code="' + esc(x.code) + '">' +
       '<span' + (x.hex ? ' style="background:' + x.hex + '"' : '') + '>' + (x.img ? '<img loading="lazy" src="' + esc(x.img) + '" alt="">' : '') + '</span><em>' + esc(x.name) + '</em>' +
-      (x.label ? '<small>' + esc(tv(x.label)) + (priceNum[x.coll] != null ? ' · ' + money(priceNum[x.coll]) : '') + (x.op === 'blackout' ? ' · blackout' : '') + '</small>' : '') + '</button>').join('') + '</div>' +
+      (x.label ? '<small>' + esc(tv(x.label)) + (priceNum[x.coll] != null ? ' · ' + (floor ? S().setup.from(money(priceNum[x.coll])) : money(priceNum[x.coll])) : '') + (x.op === 'blackout' ? ' · blackout' : '') + '</small>' : '') + '</button>').join('') + '</div>' +
     (items.length > shown.length ? '<button type="button" class="all">' + esc(L.more(items.length)) + '</button>' : '');
   if(P && (open || P.rooms.some(r => r.colourChosen))){
     /* a dark room that is being chosen for now and has no liner yet */
     const dark = P.rooms.filter((r, i) => r.need === 'dark' && !r.linerChosen && (C.mode !== 'room' || i === C.room)).map(r => roomName(r.label));
     if(named && dark.length && C.op !== 'blackout') h += '<p class="hint">' + esc(L.darkHint(dark.join(', '))) + '</p>';
     h += '<div class="sum">' + P.rooms.map((r, i) => '<span' + (r.colourChosen ? ' class="ok"' : '') + '>' + esc(roomName(r.label)) + colon() + esc(r.colourChosen ? roomColourName(i) : '—') + '</span>').join('') + '</div>' +
-      '<p class="er" hidden>' + esc(L.colourNeed) + '</p><button type="button" class="go">' + esc(L.cont) + '</button>';
+      (C.answered ? '' : '<p class="er" hidden>' + esc(L.colourNeed) + '</p><button type="button" class="go">' + esc(L.cont) + '</button>');
   }
   /* the guided start, before any room is listed: on to the rooms once a colour is chosen */
   else if(!P && open && M.guide && M.guide.step === 'fabric') h += '<p class="er" hidden>' + esc(S().guide.need) + '</p><button type="button" class="go">' + esc(L.cont) + '</button>';
@@ -1145,7 +1189,18 @@ function pickedOf(i, x){
   return rd.collection === x.coll && rd.colour === x.code;
 }
 function lockCards(){
-  thread.querySelectorAll('.mira-opts:not(.done), .mira-col:not(.done)').forEach(el => { el.classList.add('done'); el.querySelectorAll('button').forEach(b => { b.disabled = true; }); });
+  thread.querySelectorAll('.mira-opts:not(.done), .mira-col:not(.done):not(.ans)').forEach(el => {
+    el.classList.add('done');
+    /* an answered question of the list stays open to another answer (Kaan): everything else is shut */
+    if(!el._step) el.querySelectorAll('button').forEach(b => { b.disabled = true; });
+    addRedo(el);
+  });
+}
+/* "Change" under a fabric card or a size list that has been answered: back to that question */
+function addRedo(el){
+  if(!el._redo || el.querySelector('.redo') || !(M.project && !M.project.added)) return;
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'redo'; b.dataset.redo = el._redo; b.textContent = S().setup.change;
+  el.appendChild(b);
 }
 /* one colour card is live at a time: an older one keeps its choice, or goes if nothing was chosen in it */
 function retireColourCards(){
@@ -1155,37 +1210,57 @@ function retireColourCards(){
   });
 }
 function lockPlans(){
-  thread.querySelectorAll('.mira-plan.live').forEach(el => { el.classList.remove('live'); el.querySelectorAll('input, button').forEach(x => { x.disabled = true; }); });
+  thread.querySelectorAll('.mira-plan.live').forEach(el => { el.classList.remove('live'); el.querySelectorAll('input, button').forEach(x => { x.disabled = true; }); addRedo(el); });
 }
 /* ask the next question — or, when there is none left, show the finished list */
 function askStep(prefix){
   const P = M.project; if(!P || P.added) return;
   const steps = setupSteps(), L = S().setup;
   /* nothing left to ask: every room has its colour — or its liner, taken with "Blackout" in the fabric step */
-  while(P.setup.at < steps.length && ((steps[P.setup.at] === 'colour' && !P.confirmColour && P.rooms.every(r => r.colourChosen)) || (steps[P.setup.at] === 'size' && !unsized() && !unmounted()) || (steps[P.setup.at] === 'liner' && P.rooms.every(r => r.linerChosen)))) P.setup.at++;
+  while(P.setup.at < steps.length && ((steps[P.setup.at] === 'colour' && !P.confirmColour && P.setup.redo !== 'colour' && P.rooms.every(r => r.colourChosen)) || (steps[P.setup.at] === 'size' && P.setup.redo !== 'size' && !unsized() && !unmounted()) || (steps[P.setup.at] === 'liner' && P.rooms.every(r => r.linerChosen))
+    /* back in the questions after a room was added: what has been answered for all of them is not asked again */
+    || (P.setup.resume && steps[P.setup.at] !== 'colour' && steps[P.setup.at] !== 'size' && M.decided[steps[P.setup.at]] === true))) P.setup.at++;
+  const redoing = P.setup.redo; P.setup.redo = null;
   lockCards(); lockPlans();
   let text, extras = {};
   if(P.setup.at >= steps.length){ P.setup.done = true; text = L.done; extras.plan = planCard(); setChips([]); }
   else {
     const key = steps[P.setup.at];
     if(key === 'colour'){
+      /* a new fabric card takes over: the one above stays open to read, but no longer answers */
+      thread.querySelectorAll('.mira-col.ans:not(.done)').forEach(x => { x.classList.add('done'); x.querySelectorAll('button').forEach(b => { b.disabled = true; }); });
       const pid = SHOP.snapshot().pid; M.col = null; text = pid === 'roman' || pid === 'drapery' ? L.fabricQ : L.colourQ; extras.colours = true;
       /* after the guided start every room has the fabric chosen there: keep it, or go room by room */
       if(P.confirmColour){ text = S().guide.sameQ(fabricLabel(designOf(SHOP.snapshot())), L.scopeRoom); if(M.guideSet) Object.assign(colState(), M.guideSet); }
+      /* a room added later: the question is for that room */
+      else if(P.setup.focus != null && P.rooms[P.setup.focus]){
+        if(P.rooms.length > 1) Object.assign(colState(), { mode: 'room', room: P.setup.focus });
+        text = S().guide.roomFabric(roomName(P.rooms[P.setup.focus].label));
+      }
+      /* "Change" on the fabric: rooms that have different fabrics are shown room by room */
+      else if(redoing === 'colour' && P.rooms.length > 1){
+        const k = (r) => (r.patch.collection || '') + '|' + (r.patch.colour || '');
+        if(P.rooms.some(r => k(r) !== k(P.rooms[0]))) Object.assign(colState(), { mode: 'room', room: 0 });
+      }
+      P.setup.focus = null;
     }
     else if(key === 'size'){ text = L.sizeQ + (mountInRow(SHOP.snapshot().pid) ? ' ' + L.sizeMount : ''); extras.plan = planCard(); }             /* the list itself, with a Continue button */
     else { const opts = stepOptions(key); P.setup.opts = opts; P.setup.key = key; text = stepQuestion(key, opts); extras.opts = opts; }
     setChips([]);
   }
   if(prefix) text = prefix + '\n\n' + text;
-  addMsg('m', text, extras);
+  const el = addMsg('m', text, extras);
+  /* what this message asks is remembered on its box: an option question can be answered again in place, the fabric and the sizes have "Change" */
+  const ob = extras.opts ? el.querySelector('.mira-opts') : null, cb = extras.colours ? el.querySelector('.mira-col') : null, pb = extras.plan && !P.setup.done ? el.querySelector('.mira-plan') : null;
+  if(ob) ob._step = { key: P.setup.key, chosen: null, byRoom: false, bubble: null };
+  if(pb) pb._redo = 'size';
   M.history.push({ role: 'assistant', text });
   renderNow();
 }
 function beginSetup(){
   const P = M.project; if(!P || P.added) return;
   P.setup.at = 0; P.setup.done = false; P.setup.asking = false;
-  askStep(P.fromGuide ? (projectUnits() > 1 ? S().setup.intro : '') : S().setup.intro + (unsized() ? ' ' + S().setup.sizesLater : ''));
+  askStep(P.fromGuide ? '' : S().setup.intro + (unsized() ? ' ' + S().setup.sizesLater : ''));
 }
 /* an answer: said back in the customer's own bubble, applied to every window, then the next question */
 /* the two ways to go on from a list that has no sizes yet */
@@ -1196,7 +1271,7 @@ function sizeChoice(){
 }
 function answerStep(o){
   const P = M.project, before = designOf(SHOP.snapshot());
-  addMsg('y', o.label); M.history.push({ role: 'user', text: o.label });
+  const bubble = addMsg('y', o.label); M.history.push({ role: 'user', text: o.label });
   if(o.act){                                             /* not a question of the set-up itself */
     P.setup.asking = false;
     lockCards();
@@ -1208,6 +1283,8 @@ function answerStep(o){
     }, 380);
     return;
   }
+  const box = thread.querySelector('.mira-opts:not(.done)');
+  if(box && box._step){ box._step.chosen = o.v; box._step.byRoom = !!o.byRoom; box._step.bubble = bubble; }
   let notes = '';
   if(o.byRoom) P.rooms.forEach((r, i) => Object.assign(r.patch, o.byRoom(i)));      /* an answer that differs from room to room */
   else {
@@ -1221,42 +1298,186 @@ function answerStep(o){
   lockCards();
   setTimeout(() => askStep(notes), 380);
 }
+/* An answered question can be answered again, right where it stands (Kaan, 2026-11-27: "seçince değiştirebileyim"):
+   the choice goes to every window as before, no later question is asked again, and every box of choices is brought
+   up to date — its prices and what is marked. */
+function reanswer(box, v){
+  const P = M.project, st = box._step; if(!P || P.added || !st) return;
+  const o = stepOptions(st.key).filter(x => String(x.v) === String(v))[0]; if(!o) return;
+  const before = designOf(SHOP.snapshot());
+  let notes = '';
+  if(o.byRoom) P.rooms.forEach((r, i) => Object.assign(r.patch, o.byRoom(i)));
+  else {
+    const out = core.applyPatch(M.cat, before, o.patch);
+    toShop(before, out.design);
+    P.rooms.forEach(r => Object.keys(o.patch).forEach(k => { delete r.patch[k]; }));
+    notes = out.notes.map(n => B.noteText(M.lang, n)).filter(Boolean).join(' ');
+  }
+  st.chosen = o.v; st.byRoom = !!o.byRoom;
+  if(st.bubble) st.bubble.textContent = o.label;
+  M.history.push({ role: 'user', text: o.label });
+  refreshSteps(); redrawPlan(); renderNow();
+  if(notes) say(notes);
+}
+function refreshSteps(){
+  const P = M.project; if(!P || P.added) return;
+  const base = designOf(SHOP.snapshot());
+  thread.querySelectorAll('.mira-opts').forEach(box => {
+    const st = box._step; if(!st) return;
+    const opts = stepOptions(st.key), tmp = document.createElement('div');
+    tmp.innerHTML = optsHTML(opts);
+    box.innerHTML = tmp.firstChild.innerHTML;
+    if(!box.classList.contains('done')){ P.setup.opts = opts; return; }               /* the question still open: fresh prices */
+    opts.forEach((o, i) => {
+      const keys = Object.keys(o.patch || {});
+      const on = st.byRoom || o.byRoom ? String(o.v) === String(st.chosen)
+        : keys.length > 0 && keys.every(k => base[k] === o.patch[k]) && !P.rooms.some(r => keys.some(k => r.patch[k] != null && r.patch[k] !== o.patch[k]));
+      if(on && box.children[i]) box.children[i].classList.add('on');
+    });
+  });
+}
+/* the fabric or the sizes again: back to that question, then on past what has been answered already */
+function redoStep(key){
+  const P = M.project; if(!P || P.added) return;
+  const steps = setupSteps(); if(steps.indexOf(key) === -1) return;
+  thread.querySelectorAll('.redo').forEach(b => { if(b.dataset.redo === key) b.remove(); });
+  P.setup.resume = true; P.setup.done = false; P.setup.redo = key; P.setup.at = steps.indexOf(key);
+  askStep('');
+}
+/* the list has gone into the cart, or is gone: nothing above can be changed any more */
+function freezeAnswered(){
+  thread.querySelectorAll('.redo').forEach(b => b.remove());
+  thread.querySelectorAll('.mira-col.ans:not(.done)').forEach(x => { x.classList.add('done'); x.querySelectorAll('button').forEach(b => { b.disabled = true; }); });
+  thread.querySelectorAll('.mira-opts.done').forEach(box => { if(box._step){ box._step = null; box.querySelectorAll('button').forEach(b => { b.disabled = true; }); } });
+}
+/* the fabric was changed in a card that had already been answered: the bubble under it, the prices and the list follow */
+function fabricChanged(col){
+  const P = M.project; if(!P || P.added) return;
+  const L = S().setup, names = P.rooms.map((r, i) => roomColourName(i)), same = names.every(n => n === names[0]);
+  if(col._bubble) col._bubble.textContent = same && P.rooms.length > 1 ? L.allRooms + colon() + names[0] : P.rooms.map((r, i) => roomName(r.label) + colon() + names[i]).join('; ');
+  refreshSteps(); redrawPlan(); renderNow();
+}
 function answerColours(el){
   const P = M.project, L = S().setup;
   if(P.rooms.some(r => !r.colourChosen)){ el.querySelector('.er').hidden = false; return; }
   const names = P.rooms.map((r, i) => roomColourName(i));
   const same = names.every(n => n === names[0]);
   const said = same && P.rooms.length > 1 ? L.allRooms + colon() + names[0] : P.rooms.map((r, i) => roomName(r.label) + colon() + names[i]).join('; ');
-  addMsg('y', said); M.history.push({ role: 'user', text: said });
-  M.decided.colour = true; M.col = null; P.confirmColour = false;
+  el._bubble = addMsg('y', said); M.history.push({ role: 'user', text: said });
+  M.decided.colour = true; P.confirmColour = false;
+  /* the card is not shut (Kaan, 2026-11-27: "orayı kapatma"): the three questions stay as they are, without the
+     Continue button, and a later tap in it changes the fabric right there */
+  if(M.col) M.col.answered = true;
+  el.classList.add('ans'); el.innerHTML = colourBody();
   P.setup.at++;
   lockCards();
   setTimeout(() => askStep(''), 380);
 }
+/* The fabric card is drawn again after every tap. Where a question folds away into its one-line answer, or opens
+   again, nothing jumps: the room it took closes slowly, what is new comes in softly, and then the view slides — slowly —
+   to the next question if that sits low on the screen (Kaan, 2026-11-27: "bu geçişleri daha sakin yap"). */
+function calmRedraw(col, swap){
+  const calm = !!col.animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches, top = thread.scrollTop;
+  const blockOf = (q) => {
+    const kd = col.querySelector('.kd[data-q="' + q + '"]'), qa = col.querySelector('.qa[data-q="' + q + '"]');
+    const first = kd ? kd.parentNode.previousElementSibling : qa, last = kd ? kd.parentNode : qa;
+    if(!first) return null;
+    const nx = last.nextElementSibling;
+    return { open: !!kd, first, last, h: (nx ? nx.getBoundingClientRect().top : last.getBoundingClientRect().bottom) - first.getBoundingClientRect().top };
+  };
+  const was = { kind: blockOf('kind'), op: blockOf('op') }, hadFams = !!col.querySelector('.fams'), sw0 = col.querySelectorAll('.sw').length;
+  col.innerHTML = colourBody();
+  thread.scrollTop = top;
+  if(!calm) return;
+  if(swap){ col.animate([{ opacity: .2 }, { opacity: 1 }], { duration: 600, easing: 'ease-out' }); return; }      /* another room, or the switch above: the card changes as a whole */
+  const ease = 'cubic-bezier(.3,.1,.2,1)';
+  const soft = (el) => { if(el) el.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 640, easing: 'ease-out' }); };
+  ['kind', 'op'].forEach(q => {
+    const now = blockOf(q), old = was[q];
+    if(!now) return;
+    if(!old){ soft(now.first); if(now.last !== now.first) soft(now.last); return; }
+    const d = old.h - now.h, mb = parseFloat(getComputedStyle(now.last).marginBottom) || 0;
+    if(d > 8){
+      /* it folded away: the room it took closes slowly — and the view moves with it, so the card that was tapped below
+         stays exactly where it is (Kaan: "light seçince aşağıya kaydırma") */
+      const el = now.last, t0 = performance.now(), dur = 760, id = ++glideId;
+      const io = (x) => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+      el.style.marginBottom = (mb + d) + 'px';
+      /* what comes right after the folded block is held where it is: the view follows it frame by frame */
+      const anchor = el.nextElementSibling, y0 = anchor ? anchor.getBoundingClientRect().top : 0;
+      const hold = () => { if(anchor && id === glideId){ const drift = anchor.getBoundingClientRect().top - y0; if(drift) thread.scrollTop += drift; } };
+      const step = (t) => {
+        if(!el.isConnected) return;
+        const k = Math.min(1, Math.max(0, (t - t0) / dur));
+        el.style.marginBottom = k < 1 ? (mb + d * (1 - io(k))) + 'px' : '';
+        hold();
+        if(k < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+      soft(now.first);
+    }
+    else if(d < -8 && now.open){
+      const ks = now.last, h = ks.offsetHeight; ks.style.overflow = 'hidden';
+      ks.animate([{ height: Math.max(0, h + d) + 'px' }, { height: h + 'px' }], { duration: 740, easing: ease }).onfinish = () => { ks.style.overflow = ''; };
+    }
+  });
+  const fams = col.querySelector('.fams');
+  if(fams && !hadFams){ soft(fams.previousElementSibling); let el = fams; while(el){ soft(el); el = el.nextElementSibling; } }
+  else if(col.querySelectorAll('.sw').length !== sw0){ const sw = col.querySelector('.sws'); if(sw) sw.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 540, easing: 'ease-out' }); }
+}
+/* after an answer to the range (or the light) question: if the next question sits low on the screen, the view slides up to it */
+function calmFocus(col, q){
+  setTimeout(() => {
+    if(!col.isConnected) return;
+    /* the next question: the light after the range, the colours after the light */
+    const first = q === 'kind' ? col.querySelector('.kd[data-q="op"]') : col.querySelector('.fams');
+    if(!first) return;
+    const head = q === 'kind' ? first.parentNode.previousElementSibling : first.previousElementSibling, tail = q === 'kind' ? first.parentNode : first;
+    const tr = thread.getBoundingClientRect(), H = thread.clientHeight;
+    /* the question that was just answered: its heading stays in view where the screen allows it */
+    const done = col.querySelector('.kd[data-q="' + q + '"]'), doneTop = done ? done.parentNode.previousElementSibling.getBoundingClientRect().top - tr.top : 0;
+    const least = tail.getBoundingClientRect().bottom - tr.top + 16 - H;                       /* the next question itself is in view … */
+    const roomy = least + (q === 'kind' ? 0 : 184);                                             /* … better, with a first row of fabrics under the colour filters */
+    let by = Math.max(least, Math.min(roomy, doneTop - 8));
+    by = Math.min(by, head.getBoundingClientRect().top - tr.top - 14);                         /* and its own heading never leaves the top */
+    if(by > 8) glide(thread.scrollTop + by, true);
+  }, 350);
+}
 /* a tap in the colour card: a colour family, the scope, a room, or a colour */
 function colourTap(col, e){
   const C = colState(), P = M.project && !M.project.added ? M.project : null, snap = SHOP.snapshot(), pid = snap.pid;
-  const redraw = () => { const top = thread.scrollTop; col.innerHTML = colourBody(); thread.scrollTop = top; };
+  const redraw = () => calmRedraw(col);
   let b;
   if((b = e.target.closest('.kd'))){
     /* one of the first two choices; a later answer that no longer fits is asked again */
     /* a light level that was filled in because the last kind had only one is not the customer's choice */
-    if(b.dataset.q === 'op' || C.opAuto){ if(b.dataset.q === 'kind') C.op = ''; C.opAuto = false; }
-    C[b.dataset.q] = b.dataset.v; C.edit = '';
-    if(C.op && C.op !== 'any' && !colourPool(pid, C.kind, C.op).length) C.op = '';
+    const q = b.dataset.q, v = b.dataset.v;
+    if(C.opAuto){ if(q === 'kind') C.op = ''; C.opAuto = false; }
+    /* more than one answer can be given (Kaan): a card is switched on or off, and the question stays open until the
+       next one is answered. "Not sure yet" / "Any" stand alone, and so does "Blackout" — it means any fabric, with a
+       liner behind it. A kind that came from a typed word ("something striped") gives way to the cards. */
+    const alone = q === 'op' ? ['any', 'blackout'] : ['any'], order = q === 'op' ? OP_ORDER : TIER_ORDER;
+    const cur = C[q] ? C[q].split('+') : [];
+    let next;
+    if(alone.indexOf(v) !== -1) next = cur.length === 1 && cur[0] === v ? [] : [v];
+    else { next = cur.filter(x => order.indexOf(x) !== -1 && alone.indexOf(x) === -1); next = next.indexOf(v) === -1 ? next.concat([v]) : next.filter(x => x !== v); }
+    C[q] = next.sort((x, y) => order.indexOf(x) - order.indexOf(y)).join('+'); C.edit = q;
+    if(!C.kind) C.op = '';
+    /* a light level the range now chosen does not have is dropped */
+    if(C.op && C.op !== 'any') C.op = C.op.split('+').filter(o => colourPool(pid, C.kind, o).length).join('+');
     const pool = colourPool(pid, C.kind, C.op);
     C.fam = C.fam.filter(f => f === 'all' || pool.some(x => x.fam.indexOf(f) !== -1));
-    C.limit = 18; redraw(); return;
+    C.limit = 18; redraw(); calmFocus(col, q); return;
   }
   if((b = e.target.closest('.qa'))){ C.edit = b.dataset.q; redraw(); return; }
   if(e.target.closest('.other')){ C.only = ''; C.kind = ''; C.op = ''; C.fam = []; C.limit = 18; redraw(); return; }
   if((b = e.target.closest('.fam'))){
-    const k = b.dataset.fam, at = C.fam.indexOf(k);
+    const k = b.dataset.fam, at = C.fam.indexOf(k); C.edit = '';          /* on to the colours: the questions above fold away */
     if(k === 'all') C.fam = at === -1 ? ['all'] : [];
     else { C.fam = C.fam.filter(x => x !== 'all'); if(at === -1) C.fam.push(k); else C.fam = C.fam.filter(x => x !== k); }
     C.limit = 18; redraw(); return;
   }
-  if((b = e.target.closest('.md'))){ if(b.dataset.mode !== C.mode){ C.per = {}; C.mode = b.dataset.mode; } redraw(); return; }
+  if((b = e.target.closest('.md'))){ if(b.dataset.mode !== C.mode){ C.per = {}; C.mode = b.dataset.mode; } calmRedraw(col, true); return; }
   /* room by room, every room has its own three answers: they are put away when another room is opened,
      and a room that has not been asked yet starts blank */
   const turn = (i) => {
@@ -1265,11 +1486,11 @@ function colourTap(col, e){
     const a = C.per[i] || { kind: '', op: '', opAuto: false, fam: [], only: '' };
     C.kind = a.kind; C.op = a.op; C.opAuto = a.opAuto; C.fam = a.fam.slice(); C.only = a.only; C.edit = ''; C.room = i; C.limit = 18;
   };
-  if((b = e.target.closest('.rt'))){ if(+b.dataset.room !== C.room) turn(+b.dataset.room); redraw(); return; }
+  if((b = e.target.closest('.rt'))){ if(+b.dataset.room !== C.room) turn(+b.dataset.room); calmRedraw(col, true); return; }
   if(e.target.closest('.all')){ C.limit = 999; redraw(); return; }
   if(e.target.closest('.go')){ if(P) answerColours(col); else guideFabricDone(col); return; }
   if(!(b = e.target.closest('.sw'))) return;
-  const coll = b.dataset.coll, code = b.dataset.code, name = b.querySelector('em').textContent;
+  const coll = b.dataset.coll, code = b.dataset.code, name = b.querySelector('em').textContent; C.edit = '';
   /* "Blackout" in the light step: the blackout liner comes with the colour (a blackout fabric needs none) */
   const named = pid === 'roman' || pid === 'drapery', byLight = named && !C.only && C.op === 'blackout';
   const boLiner = byLight && opOfColl(pid, coll) !== 'blackout';
@@ -1297,8 +1518,9 @@ function colourTap(col, e){
     r.colourChosen = true;
   });
   /* room by room: on to the next room that still has no colour */
-  if(C.mode === 'room'){ const next = P.rooms.findIndex((r, i) => i > C.room && !r.colourChosen); if(next !== -1) turn(next); }
+  if(C.mode === 'room'){ const next = P.rooms.findIndex((r, i) => i > C.room && !r.colourChosen); if(next !== -1){ turn(next); calmRedraw(col, true); renderNow(); settleBox(col); return; } }
   redraw(); renderNow();
+  if(C.answered) fabricChanged(col);
 }
 function roomFabric(r, rd){
   if(r.colourChosen) return fabricLabel(rd);
@@ -1355,6 +1577,7 @@ function guideFabricDone(el){
   const said = fabricLabel(d) + (M.linerAuto && d.liner === 'Blackout liner' ? ' · ' + tv(d.liner).toLowerCase() : '');
   addMsg('y', said); M.history.push({ role: 'user', text: said });
   keepGuideSet(); M.col = null;
+  el.classList.add('ans', 'done'); el.querySelectorAll('button').forEach(b => { b.disabled = true; });      /* stays open to read */
   lockCards();
   M.guide = { step: 'rooms' };
   setTimeout(() => { say(L.guide.roomsQ, { picker: true }); setChips([]); }, 380);
@@ -1402,7 +1625,7 @@ function tierPrices(n){
   const q = SHOP.quote(colls.map(id => ({ sel: { collection: id, colour: core.colours(M.cat, pid, id)[0] }, w: base.w, h: base.h }))) || [];
   return TIER_ORDER.map(k => {
     let m = null;
-    colls.forEach((id, i) => { if(q[i] != null && (m == null || q[i] < m) && list.some(x => x.coll === id && x.kinds.indexOf(k) !== -1)) m = q[i]; });
+    colls.forEach((id, i) => { if(q[i] != null && (m == null || q[i] < m) && (FROM_SKIP[k] || []).indexOf(id) === -1 && list.some(x => x.coll === id && x.kinds.indexOf(k) !== -1)) m = q[i]; });
     return m == null ? null : { k, label: L.setup.kind[k][0], desc: L.setup.kind[k][1], price: L.setup.from(money(m)) + (n > 1 ? ' ' + L.guide.each : ''), sub: n > 1 ? L.guide.forN(money(Math.round(m * n * 100) / 100), n) : '' };
   }).filter(Boolean);
 }
@@ -1428,6 +1651,69 @@ function guideTopics(asked){
   if(asked) G.asked = (G.asked || []).concat([asked]);
   return L.guide.topics.filter((x, i) => (i !== 4 || pid !== 'drapery') && (G.asked || []).indexOf(x) === -1)     /* drapery has no inside / outside mount */
     .concat([0, 1].map(i => ({ label: L.startersG[i], act: 'guide', value: String(i) })));
+}
+
+/* ════════ the room list stays open ════════
+   What was chosen above can still be added to (Kaan, 2026-11-27): in the room list of the guided start a room ticked
+   later joins the project, one unticked leaves it, and the number of windows can change. Everything that shows the
+   rooms follows: the fabric question, the size list, the summary beside the chat. */
+function setRoomQty(room, n){
+  n = Math.max(1, Math.min(50, n));
+  while(room.sizes.length < n) room.sizes.push(room.sizes.length ? room.sizes[room.sizes.length - 1] : null);
+  room.sizes.length = n; room.qty = n; if(n === 1) room.split = false;
+  if(room.mounts){ while(room.mounts.length < n) room.mounts.push(room.mounts.length ? room.mounts[room.mounts.length - 1] : null); room.mounts.length = n; }
+}
+function addRoom(label, qty){
+  const P = M.project, r = newRoom(label, Math.max(1, Math.min(50, qty || 1)));
+  /* every room has the same fabric: the new one takes it too. Rooms with fabrics of their own: the new one is asked. */
+  const key = (x) => [x.patch.collection || '', x.patch.colour || '', x.patch.liner || '', x.linerChosen ? 1 : 0].join('|');
+  if(P.rooms.length && P.rooms.every(x => x.colourChosen && key(x) === key(P.rooms[0]))){
+    ['collection', 'colour', 'liner'].forEach(k => { if(P.rooms[0].patch[k] != null) r.patch[k] = P.rooms[0].patch[k]; });
+    r.colourChosen = true; r.linerChosen = !!P.rooms[0].linerChosen;
+  }
+  P.rooms.push(r);
+  afterRooms(P.rooms.length - 1, S().guide.roomAdded(roomName(label)));
+}
+/* the rooms changed: whatever is open follows — and where a new room still needs its fabric or its size once the
+   questions have moved on, they go back for it and then on, past what has been answered already */
+function afterRooms(focus, note){
+  const P = M.project; if(!P || P.added) return;
+  const st = P.setup, steps = setupSteps(), key = st.done || st.at < 0 ? '' : steps[st.at];
+  const col = thread.querySelector('.mira-col:not(.done)');
+  if(M.col){ M.col.per = {}; if(M.col.room >= P.rooms.length) M.col.room = P.rooms.length - 1; }
+  const needFabric = P.rooms.some(r => !r.colourChosen), needSize = unsized() > 0 || unmounted() > 0;
+  const told = () => { if(note){ addMsg('m', note); M.history.push({ role: 'assistant', text: note }); } };
+  if(st.at < 0){ renderNow(); return; }
+  if(key === 'colour' && col){ col.innerHTML = colourBody(); told(); renderNow(); settleBox(col); return; }
+  if((key === 'size' && !needFabric) || (!needFabric && !needSize)){ if(col && M.col) col.innerHTML = colourBody(); redrawPlan(); told(); renderNow(); settleBox(thread.querySelector('.mira-plan.live') || col); return; }
+  if(col && M.col && !needFabric) col.innerHTML = colourBody();                /* the open fabric card shows the new room too */
+  st.resume = true; st.done = false;
+  st.focus = !needFabric ? null : focus >= 0 && !P.rooms[focus].colourChosen ? focus : P.rooms.findIndex(r => !r.colourChosen);
+  st.at = steps.indexOf(needFabric ? 'colour' : 'size');
+  askStep(note || '');
+}
+function pickerEdit(pk, e){
+  const P = M.project; if(M.busy || !P || P.added) return;
+  const row = e.target.closest('.pk'); if(!row || !row.dataset.room) return;
+  const label = row.dataset.room, at = P.rooms.findIndex(r => r.label === label);
+  if(e.target.closest('.rm')){
+    if(at === -1) addRoom(label, +row.querySelector('.qt b').textContent || 1);
+    else if(P.rooms.length > 1){ P.rooms.splice(at, 1); afterRooms(-1, ''); }       /* the last room stays: a list needs one */
+    return;
+  }
+  const q = e.target.closest('.qt button');
+  if(q && at !== -1){ setRoomQty(P.rooms[at], P.rooms[at].qty + (+q.dataset.q)); afterRooms(-1, ''); }
+}
+/* the open room list shows the project as it is — also after a change made in the size list */
+function syncPicker(){
+  const pk = thread && thread.querySelector('.mira-pick.live'); if(!pk) return;
+  const P = M.project && !M.project.added ? M.project : null;
+  if(!P){ pk.classList.remove('live'); pk.classList.add('done'); pk.querySelectorAll('button, select, input').forEach(x => { x.disabled = true; }); return; }
+  pk.querySelectorAll('.pk[data-room]').forEach(row => {
+    const r = P.rooms.filter(x => x.label === row.dataset.room)[0], rm = row.querySelector('.rm');
+    rm.setAttribute('aria-pressed', String(!!r)); row.classList.toggle('on', !!r);
+    row.querySelector('.qt').hidden = !r; if(r) row.querySelector('.qt b').textContent = r.qty;
+  });
 }
 
 /* the rooms offered in the picker, each with the need most people have there */
@@ -1542,9 +1828,9 @@ function pickerHTML(){
     '<div class="pk" data-room="' + room + '"><button type="button" class="rm" aria-pressed="false">' + esc(roomName(room)) + '</button>' +
       '<select class="nd" hidden aria-label="' + esc(roomName(room)) + '">' + ['dark', 'soft', 'privacy', 'heat'].map(n => '<option value="' + n + '"' + (n === need ? ' selected' : '') + '>' + esc(L.needPick[n]) + '</option>').join('') + '</select>' +
       '<span class="qt" hidden><button type="button" data-q="-1" aria-label="−">−</button><b>1</b><button type="button" data-q="1" aria-label="+">+</button></span></div>').join('') +
-    '<div class="sz"><span>' + esc(L.pick.size) + '</span><div><input class="pw" type="number" inputmode="decimal" step="0.125" min="8" placeholder="' + esc(L.pick.w) + '" aria-label="' + esc(L.pick.w) + '"><i>×</i>' +
-      '<input class="ph" type="number" inputmode="decimal" step="0.125" min="8" placeholder="' + esc(L.pick.h) + '" aria-label="' + esc(L.pick.h) + '"></div></div>' +
-    '<p class="er" hidden>' + esc(L.pick.none) + '</p><button type="button" class="go">' + esc(g ? L.guide.roomsGo : L.pick.go) + '</button></div>';
+    (g ? '' : '<div class="sz"><span>' + esc(L.pick.size) + '</span><div><input class="pw" type="number" inputmode="decimal" step="0.125" min="8" placeholder="' + esc(L.pick.w) + '" aria-label="' + esc(L.pick.w) + '"><i>×</i>' +
+      '<input class="ph" type="number" inputmode="decimal" step="0.125" min="8" placeholder="' + esc(L.pick.h) + '" aria-label="' + esc(L.pick.h) + '"></div></div>') +
+    '<p class="er" hidden>' + esc(L.pick.none) + '</p><button type="button" class="go">' + esc(g ? L.guide.roomsGo : L.pick.go) + '</button>' + (g ? '<p class="lv" hidden>' + esc(L.guide.roomsLive) + '</p>' : '') + '</div>';
 }
 /* the picker's choices become one ordinary message, so the list reads back in the chat */
 function submitPicker(pk){
@@ -1552,9 +1838,13 @@ function submitPicker(pk){
   if(!rows.length){ pk.querySelector('.er').hidden = false; return; }
   const g = pk.classList.contains('g');
   const list = rows.map(r => roomName(r.dataset.room) + ' × ' + r.querySelector('.qt b').textContent + (g ? '' : ' — ' + L.need[r.querySelector('.nd').value].toLowerCase()));
-  const w = parseFloat(pk.querySelector('.pw').value), h = parseFloat(pk.querySelector('.ph').value);
-  pk.classList.add('done');
-  pk.querySelectorAll('button, select, input').forEach(x => { x.disabled = true; });
+  const pw = pk.querySelector('.pw'), ph = pk.querySelector('.ph'), w = pw ? parseFloat(pw.value) : NaN, h = ph ? parseFloat(ph.value) : NaN;
+  const shut = (x) => { x.classList.remove('live'); x.classList.add('done'); x.querySelectorAll('button, select, input').forEach(y => { y.disabled = true; }); };
+  thread.querySelectorAll('.mira-pick.live').forEach(shut);
+  if(g){
+    /* the list of the guided start stays open: a room can still be added, taken out, or given more windows (Kaan) */
+    pk.classList.add('live'); pk.querySelector('.go').hidden = true; pk.querySelector('.er').hidden = true; pk.querySelector('.lv').hidden = false;
+  } else shut(pk);
   M.fromPicker = true;
   send(list.join(', ') + (w > 0 && h > 0 ? ' — ' + L.pick.all + ' ' + w + ' x ' + h : ''));
 }
@@ -1872,7 +2162,7 @@ const css = `
   .mira-card button:hover{background:#8A6220}
   /* the helper covers the whole page while it is open (Kaan): the chat, and a narrow column for what has been chosen */
   .mira-panel{position:fixed;z-index:80;left:0;right:0;top:0;bottom:0;background:#fff;display:flex;flex-direction:column;
-    transform:translateX(102%);transition:transform .45s cubic-bezier(.2,.75,.2,1);font-family:'IBM Plex Sans',system-ui,sans-serif;color:#14171A}
+    transform:translateX(102%);transition:transform .6s cubic-bezier(.2,.75,.2,1);font-family:'IBM Plex Sans',system-ui,sans-serif;color:#14171A}
   .mira-body{flex:1 1 auto;min-height:0;display:flex}
   .mira-main{flex:1 1 auto;min-width:0;min-height:0;display:flex;flex-direction:column}
   .mira-main>.mira-hand{padding-left:max(18px,calc(50% - 380px));padding-right:max(18px,calc(50% - 380px))}
@@ -1910,7 +2200,7 @@ const css = `
   .mira-now .pr button{border:0;background:transparent;padding:0;cursor:pointer;font:inherit;font-family:'IBM Plex Sans',sans-serif;font-weight:500;font-size:12.5px;color:#8A6220;
     text-decoration:underline;text-underline-offset:2px}
   .mira-thread{flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;padding:18px max(18px,calc(50% - 380px)) 8px}
-  .mira-msg{margin:0 0 18px;max-width:96%;animation:mira-rise .35s cubic-bezier(.2,.7,.2,1) both}
+  .mira-msg{margin:0 0 18px;max-width:96%;animation:mira-rise .6s cubic-bezier(.2,.7,.2,1) both}
   @keyframes mira-rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
   .mira-msg.m .who{font-size:12px;color:#8C8472;margin-bottom:4px}
   .mira-msg.m .txt{font-size:15.5px;line-height:1.58;color:#22262A;white-space:pre-line}
@@ -2052,6 +2342,7 @@ const css = `
   .mira-pick .sz.first{margin:0;padding-top:0;border-top:0}
   .mira-pick.qf .pk{margin-top:10px;padding-top:10px;border-top:1px solid #EEEDE8;justify-content:space-between}
   .mira-pick .ql{font-size:13.5px;color:#4A4E52}
+  .mira-pick .lv{margin:10px 0 0;font-size:12.5px;line-height:1.4;color:#767A7E}
   .mira-opt .pz small{display:block;font-weight:400;font-size:11.5px;color:#767A7E;margin-top:2px}
   .mira-opt.on .pz small{color:rgba(255,255,255,.75)}
   .mira-plan .zt{display:flex;align-items:center;gap:7px;margin-top:7px;font-size:13.5px}
@@ -2095,6 +2386,44 @@ const css = `
   .mira-hand a{color:#8A6220}
   .grphead.mira-flash{animation:mira-flash 1.8s ease}
   @keyframes mira-flash{0%,60%{background:#FCF4E6;box-shadow:inset 3px 0 0 #C79A45}100%{background:transparent;box-shadow:inset 0 0 0 transparent}}
+  /* a step's own box is cream, so that it reads apart from Mira's words; the choices inside it stay white (Kaan) */
+  .mira-col,.mira-pick,.mira-plan,.mira-opts,.mira-chg{background:#FAF5EA;border-color:#EADFC8}
+  .mira-opts{border:1px solid #EADFC8;border-radius:12px;padding:10px}
+  .mira-col .qa{background:#fff}
+  /* an answered fabric card is not folded to its swatches: the three questions stay as they were (Kaan, 2026-11-27) */
+  .mira-col.done.ans .qh{display:flex}
+  .mira-col.done.ans .ks,.mira-col.done.ans .scope{display:grid}
+  .mira-col.done.ans .fams,.mira-col.done.ans .rts{display:flex}
+  .mira-col.done.ans .hint{display:block}
+  .mira-col.done.ans .sw:not(.on){opacity:.6}
+  /* an answered question stays open to another answer: its other choices are quieter, not dead (Kaan, 2026-11-27) */
+  .mira-opts.done .mira-opt:not(.on):not(:disabled){opacity:.72;cursor:pointer}
+  .mira-opts.done .mira-opt:not(.on):not(:disabled):hover{opacity:1}
+  .mira-col .redo,.mira-plan .redo{display:block;margin:10px 0 0;border:0;background:transparent;padding:0;cursor:pointer;font:inherit;font-size:13px;color:#8A6220;text-decoration:underline;text-underline-offset:2px}
+  .mira-plan .redo{margin:2px 0 12px}
+  .mira-col .qh small{display:block;font-weight:400;font-size:12px;line-height:1.3;color:#767A7E;margin-top:1px}
+  .mira-plan .p,.mira-plan .p:last-of-type,.mira-pick .sz,.mira-pick.qf .pk,.mira-col .sum,.mira-col .g + .g,.mira-chg .r,.mira-chg .f{border-color:#EADFC8}
+  /* "the same for all rooms / different for each room" is the first choice in the card: one round switch, a little larger than the
+     cards below, so that it reads as a setting and not as one more question (Kaan chose this of two, 2026-11-27) */
+  .mira-col .scope{gap:4px;border:1.5px solid #14171A;border-radius:999px;background:#fff;padding:5px;overflow:visible;margin:0 0 14px}
+  .mira-col .md{border:0;border-radius:999px;background:#fff;padding:13px 20px;text-align:center;white-space:normal;overflow:visible;color:#14171A;font-size:16px;line-height:1.25}
+  .mira-col .md + .md{border-left:0}
+  @media(max-width:520px){ .mira-col .md{font-size:14.5px;padding:10px 12px} .mira-col .md small{font-size:11.5px} }
+  .mira-col .md b{display:block;font-weight:600}
+  .mira-col .md small{display:block;font-size:12px;line-height:1.3;color:#767A7E;margin-top:2px}
+  .mira-col .md.on{background:#14171A;color:#fff}
+  .mira-col .md.on b::before{content:"\\2713\\00A0"}
+  .mira-col .md.on small{color:rgba(255,255,255,.75)}
+  .mira-col .md:hover:not(.on){background:#FAF5EA}
+  .mira-col .rt{padding:8px 13px;font-size:14px}
+  /* the selection column is matt charcoal — a black close to grey — so that it reads apart from the chat (Kaan, 2026-11-27) */
+  .mira-side{background:#25282B;border-left-color:#25282B}
+  .mira-side .hd{color:#D4B06A}
+  .mira-side .it{border-top-color:rgba(255,255,255,.1)}
+  .mira-side .th{background:#3A3D41;border-color:rgba(255,255,255,.14)}
+  .mira-side .tx{color:#B9BCBF}
+  .mira-side .tx b,.mira-side .pr,.mira-side .tot{color:#fff}
+  .mira-side .tot{border-top-color:rgba(255,255,255,.22)}
   /* open, the helper is the whole screen: the page behind it does not scroll */
   body.mira-open{overflow:hidden}
   body.mira-open #langsw{display:none}
@@ -2188,6 +2517,7 @@ function build(){
   thread.addEventListener('click', (e) => {
     const s = e.target.closest('.mira-start'); if(s){ if(s.dataset.g != null) startGuide(+s.dataset.g); else send(s.textContent); return; }
     const pk = e.target.closest('.mira-pick');
+    if(pk && pk.classList.contains('live')){ pickerEdit(pk, e); return; }
     if(pk && !pk.classList.contains('done')){
       const rm = e.target.closest('.rm');
       if(rm){
@@ -2203,6 +2533,10 @@ function build(){
     }
     const tr = e.target.closest('.mira-tiers:not(.done) .mira-opt');
     if(tr){ if(!M.busy){ tr.classList.add('on'); pickTier(tr.dataset.tier); } return; }
+    const re = e.target.closest('.mira-opts.done .mira-opt');
+    if(re && re.parentNode._step && !re.disabled){ if(M.project && !M.project.added && !M.busy) reanswer(re.parentNode, re.dataset.v); return; }
+    const rd = e.target.closest('.redo');
+    if(rd){ if(!M.busy) redoStep(rd.dataset.redo); return; }
     const op = e.target.closest('.mira-opts:not(.done) .mira-opt');
     if(op && M.project && !M.busy){ op.classList.add('on'); answerStep(M.project.setup.opts[+op.dataset.i]); return; }
     const col = e.target.closest('.mira-col:not(.done)');
@@ -2262,6 +2596,7 @@ function build(){
     else room.sizes[+z.dataset.k] = sz;
     syncPlan(); renderNow();
   });
+  ['wheel', 'touchstart', 'pointerdown'].forEach(ev => thread.addEventListener(ev, () => { glideId++; }, { passive: true }));      /* the customer scrolls: the glide lets go */
   nowBox.addEventListener('click', (e) => { if(e.target.closest('button')) SHOP.openAccount(); });
   hand.addEventListener('click', (e) => {
     if(e.target.closest('.back')){ closeHandoff(); return; }
@@ -2288,7 +2623,37 @@ function placeLaunch(){
   if(ls && ls.offsetHeight) b = Math.max(b, window.innerHeight - ls.getBoundingClientRect().top + 10);
   launch.style.bottom = b + 'px';
 }
-function scrollDown(){ requestAnimationFrame(() => { thread.scrollTop = thread.scrollHeight; }); }
+/* the thread does not jump: it glides, a little slower than the browser's own smooth scroll, and it lands where the
+   new step's choices are — the words above them matter less (Kaan, 2026-11-27). A touch or the wheel stops it. */
+let glideId = 0;
+function glide(to, slow){
+  const from = thread.scrollTop;
+  to = Math.max(0, Math.min(thread.scrollHeight - thread.clientHeight, to));
+  const dist = to - from, id = ++glideId;
+  if(Math.abs(dist) < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches){ thread.scrollTop = to; return; }
+  const dur = slow ? Math.max(1100, Math.min(2200, 800 + Math.abs(dist) * 1.8)) : Math.max(800, Math.min(1700, 600 + Math.abs(dist) * 1.2)), t0 = performance.now();
+  const ease = (x) => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+  const step = (now) => { if(id !== glideId) return; const k = Math.min(1, (now - t0) / dur); thread.scrollTop = from + dist * ease(k); if(k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+function scrollDown(){ requestAnimationFrame(() => glide(thread.scrollHeight)); }
+/* to a box of choices. The rule everywhere (Kaan, 2026-11-27): what was just chosen stays in view, and the step under it
+   comes into view too — so the thread moves down only as far as it takes to show the whole new box, and never so far
+   that the top of that box (with the end of its question) leaves the view. It never moves back up by itself. */
+function settleBox(box){
+  if(!box) return;
+  requestAnimationFrame(() => {
+    const tr = thread.getBoundingClientRect(), b = box.getBoundingClientRect();
+    const txt = box.previousElementSibling && box.previousElementSibling.classList.contains('txt') ? box.previousElementSibling.offsetHeight + 12 : 0;
+    const by = Math.min(b.bottom - tr.top + 16 - thread.clientHeight, b.top - tr.top - 14 - Math.min(txt, 84));
+    if(by > 4) glide(thread.scrollTop + by);
+  });
+}
+/* to a new message: to its choices where it has any, otherwise to the end */
+function settle(el){
+  const box = el.querySelector('.mira-pick, .mira-col, .mira-plan, .mira-opts, .mira-chg');
+  if(box) settleBox(box); else scrollDown();
+}
 /* extras: {lead, rows, ok, price, priceBox} — a Mira message can carry the list of what she changed */
 function addMsg(kind, text, extras){
   const el = document.createElement('div');
@@ -2314,7 +2679,7 @@ function addMsg(kind, text, extras){
   el.innerHTML = h;
   /* only the newest change can be taken back */
   if(x.rows && x.rows.length) thread.querySelectorAll('.mira-undo').forEach(b => { b.disabled = true; });
-  thread.appendChild(el); scrollDown();
+  thread.appendChild(el); settle(el);
   if(x.plan) fitPlan();
   return el;
 }
@@ -2381,7 +2746,8 @@ function renderSide(snap){
 function renderNow(){
   if(!nowBox || !M.cat) return;
   const snap = SHOP.snapshot(); if(!snap) return;
-  renderSide(snap);
+  renderSide(snap); syncPicker();
+  if(!(M.project && !M.project.added)) freezeAnswered();
   if(M.project && !M.project.added){
     const total = unsized() ? null : totalWith(null);
     nowBox.innerHTML = '<span class="tx"><b>' + esc(prodName(snap.pid)) + '</b>' + esc(S().setup.hdr(M.project.rooms.length, projectUnits())) + '</span>' +
@@ -2398,10 +2764,14 @@ function renderNow(){
       (M.sizeSaid ? '' : '<em>' + esc(t('example')) + '</em>') + ['mount', 'drive'].filter(k => d[k] && M.decided[k]).map(k => ' · ' + esc(tv(d[k]))).join('') + '</span>' +
     '<span class="pr">' + price + '</span>';
 }
-/* Mira is only for people with an account: without one there is no button,
-   no card above the steps and no panel. The page calls back (SHOP.onchange)
-   when someone signs up, logs in or is signed out, so this follows along. */
-function allowed(){ return !SHOP.signedIn || SHOP.signedIn(); }
+/* Mira is the owner's own tool (owner, 2026-12-02: "Mira denemeydi, bana özel tut, siteden kaldır"): on the live
+   site only an admin session with the `accounts` permission — the owner — sees it (shopkit asks /api/admin/me);
+   nobody else gets a button, a card above the steps or a panel. The local preview (localhost) keeps it for any
+   account, as before. The page calls back (SHOP.onchange) when that changes, so this follows along. */
+function allowed(){
+  if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return !SHOP.signedIn || SHOP.signedIn();
+  return !!(SHOP.owner && SHOP.owner());
+}
 function gate(){
   const ok = allowed();
   if(launch) launch.hidden = !ok;
@@ -2515,7 +2885,7 @@ async function send(text){
     const R = t('row'), c = core.collectionOf(M.cat, after.product, after.collection);
     rows.forEach(x => { if(x[0] === R.fabric || x[0] === R.cell) x[1] = tv(c ? c.label : after.collection) + ' · ' + S().setup.pick; });
   }
-  if(rows.length && !(M.project && !M.project.added)){
+  if(rows.length && !out.tiers && !(M.project && !M.project.added)){
     extras.rows = rows;
     extras.ok = after.drive ? S().fits(tv(after.drive)) : S().fitsD;
     if(snap.prices && snap.price != null) extras.price = money(snap.price) + ' ' + t('each');

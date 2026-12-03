@@ -19,10 +19,12 @@
   /* an admin signed in to the panel (same browser) gets the retail prices
      without a customer account, and orders are entered for customers */
   var ADMIN = null;
-  /* prices are not public. A visitor configures and asks for a quote; once
-     they have sent one they can create an account, and an account whose
-     e-mail has a quote / order on file sees the prices (LUMIA can also give
-     or remove that per account in the admin panel). */
+  /* the owner's admin session (the `accounts` permission): Mira is the owner's own tool */
+  var OWNER = false;
+  /* prices are dealer-only (owner, 2026-12-02). A visitor configures; with an
+     account they send a quote request, LUMIA prices it in the admin panel and
+     they pay from track.html. An account never receives prices — only an
+     admin session does (orders entered on a customer's behalf). */
   if(ACCOUNT && ACCOUNT.prices){ delete ACCOUNT.prices; setAccount(ACCOUNT); }
   try{ localStorage.removeItem('lumia_home'); }catch(e){}   /* the retired price-code session */
   /* the list comes back with every log-in / visit, never from storage */
@@ -53,6 +55,16 @@
         renderLines();
       }).catch(function(){});
   }
+  /* is the admin signed in on this browser the owner? Then Mira shows (assets/mira.js) */
+  function tryOwner(){
+    var k = adminStoredKey();
+    if(!k) return;
+    fetch('/api/admin/me', { headers: { 'Authorization': 'Bearer ' + k } })
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(me){
+        if(me && (me.owner || (me.perms || []).indexOf('accounts') !== -1)){ OWNER = true; notifyHelper(); }
+      }).catch(function(){});
+  }
   /* signed out: just the log-in; signed in: one Account door (track.html
      carries Current status / Saved / Placed / Profile / Sign out) */
   function syncAcct(){
@@ -75,10 +87,10 @@
     var isP = mode === 'profile';
     document.getElementById('rlogin').hidden = mode !== 'login';
     document.getElementById('rnew').hidden = mode === 'login';
-    document.getElementById('rnew-title').textContent = isP ? 'Your profile' : 'Create an account to see the price';
+    document.getElementById('rnew-title').textContent = isP ? 'Your profile' : 'Create your account';
     document.getElementById('rnew-sub').textContent = isP
       ? 'Your details prefill checkout and help us with delivery — update them whenever you like.'
-      : 'A free account shows you the prices right away and lets you order directly. It also keeps your orders in one place: track production and shipping and message us about any order.';
+      : 'A free account lets you request a quote: we confirm your price within one business day and you pay online once it is set. It also keeps your orders in one place: track production and shipping and message us about any order.';
     document.getElementById('regbtn').innerHTML = isP ? 'Save &rarr;' : 'Create account &rarr;';
     document.getElementById('rnew-swap').hidden = isP;
     document.getElementById('rg-email').readOnly = isP;   /* the e-mail IS the account */
@@ -1011,6 +1023,7 @@
   /* the helper is for people with an account (an admin signed in to the panel
      counts too, so the team can see it). Known before the product has loaded. */
   window.LUMIA_SHOP.signedIn = function(){ return !!(ACCOUNT || ADMIN); };
+  window.LUMIA_SHOP.owner = function(){ return OWNER; };
   /* the shop's configuration once it has loaded (null before) — the helper reads it instead of fetching it again */
   window.LUMIA_SHOP.config = function(){ return CFG; };
   /* a message to the team from the helper's "Talk to a person" form: it becomes a conversation in the
@@ -1172,6 +1185,10 @@
   /* a line added while the prices were hidden carries none; as soon as the
      account brings the prices, price it from its stored configuration */
   function repriceLines(){
+    /* no prices on this page (they are dealer-only): a line priced earlier in this tab drops its price */
+    if(!hasPrices() && !adminStoredKey() && lines.some(function(l){ return l.price != null; })){
+      lines.forEach(function(l){ l.price = null; }); saveLines();
+    }
     if(!hasPrices() || !CFG) return;
     var keepP = P, keepSEL = SEL, changed = false;
     lines.forEach(function(l){
@@ -1396,9 +1413,12 @@
     paybtn.disabled = true; savebtn.disabled = true;
     if(quotebtn) quotebtn.disabled = true;
     btn.textContent = asQuote ? 'Sending…' : paylater ? 'Saving…' : 'Opening secure checkout…';
+    /* an order LUMIA enters for a customer carries the admin key: the server keeps its prices */
+    var hdrs = { 'Content-Type': 'application/json' };
+    if(ADMIN && adminStoredKey()) hdrs['Authorization'] = 'Bearer ' + adminStoredKey();
     fetch('/api/home/order', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: hdrs,
       body: JSON.stringify({ lines: lines.concat(accLines()), customer: c, notes: notes,
         paylater: !!paylater, quote: !!asQuote })
     }).then(function(r){
@@ -1462,6 +1482,7 @@
     booted = true;
     refreshPrices();
     tryAdmin();
+    tryOwner();
     loadContact();
     /* LOCAL PREVIEW ONLY (tools/design_chat_server.mjs on localhost): show the
        retail prices straight away, no account needed. The live site is never

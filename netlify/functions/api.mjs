@@ -248,10 +248,10 @@ async function consumerCfg() {
   const c = await store().get("consumer", { type: "json" });
   return { mult: 1.4, active: true, ...(c || {}) };
 }
-/* price access: prices are not shown to anonymous visitors, but creating a
-   LUMIA Home account (name, e-mail, own password) opens them — that sign-up
-   is the gate. LUMIA can switch one account off in the admin panel
-   (`locked`), and such an account stays off. */
+/* prices are dealer-only (owner, 2026-12-02): a LUMIA Home account (name,
+   e-mail, own password) never receives prices. Its cart is a quote request;
+   LUMIA prices it in the admin panel and the customer pays from track.html.
+   (The old per-account `unlocked` / `locked` flags no longer open anything.) */
 function homeContact(c, opts) {
   const home = {
     name: String((c || {}).name || "").trim().slice(0, 120),
@@ -1055,8 +1055,6 @@ export default async (req) => {
     if (cfg.active === false) return bad("The shop is closed right now.", 503);
     const home = homeContact(body.customer || body, { loose: true });
     if (!home) return bad("name and a valid e-mail are required");
-    const base = await store().get("prices", { type: "json" });
-    if (!base) return bad("prices not loaded yet", 503);
     const s = store();
     const blobKey = `homeacct:${home.email}`;
     const prev = await s.get(blobKey, { type: "json" });
@@ -1082,11 +1080,9 @@ export default async (req) => {
     }
     acct.at = (prev && prev.at) || new Date().toISOString();
     acct.lastSeen = new Date().toISOString();
-    // an account sees the prices from the start, unless LUMIA switched it off
-    if (!acct.locked) acct.unlocked = true;
     await s.setJSON(blobKey, acct);
-    return json({ ok: true, key: acct.key,
-      prices: acct.unlocked ? scaled(base, () => cfg.mult) : null });
+    // prices are dealer-only (owner, 2026-12-02): an account never gets them
+    return json({ ok: true, key: acct.key, prices: null });
   }
 
   // ── home customer: log back in with e-mail + password. A matching
@@ -1114,15 +1110,12 @@ export default async (req) => {
     delete acct.fails;
     if (!acct.key) acct.key = randomBytes(16).toString("hex");
     acct.lastSeen = new Date().toISOString();
-    if (!acct.locked) acct.unlocked = true;
     await s.setJSON(`homeacct:${email}`, acct);
-    const base = await s.get("prices", { type: "json" });
-    if (!base) return bad("prices not loaded yet", 503);
     return json({
       customer: { name: acct.name, email, phone: acct.phone || "",
         address: acct.address || "", city: acct.city || "", state: acct.state || "", zip: acct.zip || "" },
       key: acct.key,
-      prices: acct.unlocked ? scaled(base, () => cfg.mult) : null,   // only with price access
+      prices: null,   // prices are dealer-only (owner, 2026-12-02)
     });
   }
 
@@ -1136,11 +1129,16 @@ export default async (req) => {
     const home = homeContact(body.customer, { loose: true });
     if (!home) return bad("name and a valid e-mail are required");
     if (!Array.isArray(body.lines) || !body.lines.length) return bad("lines required");
-    const lines = body.lines.slice(0, 60);
+    let lines = body.lines.slice(0, 60);
     if (lines.some((l) => !(l.qty > 0))) return bad("every line needs a quantity");
-    // prices are dealer-only: a consumer cart carries no prices, so it lands
-    // as a QUOTE REQUEST — visible to the admin at once, payable once priced
-    const isQuote = !!body.quote || lines.some((l) => l.price == null);
+    // prices are dealer-only (owner, 2026-12-02): a customer's cart lands as a
+    // QUOTE REQUEST — visible to the admin at once, payable once LUMIA prices it.
+    // Any price a customer's browser sends is dropped; only an order LUMIA enters
+    // for a customer from an admin session (it carries the retail prices) goes
+    // straight to payment.
+    const byAdmin = await adminFromReq(req).catch(() => null);
+    if (!byAdmin) lines = lines.map((l) => ({ ...l, price: null }));
+    const isQuote = !byAdmin || !!body.quote || lines.some((l) => l.price == null);
     const s = store();
     // the ref is made here, not in the browser — two customers can never collide
     let ref, tries = 0;

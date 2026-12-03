@@ -780,7 +780,7 @@
     <!-- returning customer: e-mail + the phone on file (no password) -->
     <div id="rlogin" hidden>
       <h2>Log in</h2>
-      <p class="regsub">Welcome back &mdash; your details and prices come right back. Forgot the password? Write to <a href="mailto:lumiashades@gmail.com" style="color:var(--bronze)">lumiashades@gmail.com</a>.</p>
+      <p class="regsub">Welcome back &mdash; your details and orders come right back. Forgot the password? Write to <a href="mailto:lumiashades@gmail.com" style="color:var(--bronze)">lumiashades@gmail.com</a>.</p>
       <div class="ckgrid">
         <div class="cell span2"><label for="li-email">E-mail *</label><input id="li-email" type="email" autocomplete="email"></div>
         <div class="cell span2"><label for="li-password">Password *</label><input id="li-password" type="password" autocomplete="current-password"></div>
@@ -792,8 +792,8 @@
 
     <!-- first visit: the free no-password sign-up -->
     <div id="rnew">
-      <h2 id="rnew-title">See your prices</h2>
-      <p class="regsub" id="rnew-sub">Create a free account &mdash; your name, e-mail and a password are enough to see every price; the rest is optional and simply prefills checkout. We only use your details for your orders and delivery.</p>
+      <h2 id="rnew-title">Create your account</h2>
+      <p class="regsub" id="rnew-sub">Create a free account &mdash; your name, e-mail and a password are enough to request a quote; the rest is optional and simply prefills your requests. We only use your details for your orders and delivery.</p>
       <div class="ckgrid">
         <div class="cell span2"><label for="rg-name">Full name *</label><input id="rg-name" type="text" autocomplete="name"></div>
         <div class="cell"><label for="rg-email">E-mail *</label><input id="rg-email" type="email" autocomplete="email"></div>
@@ -804,7 +804,7 @@
         <div class="cell"><label for="rg-state">State (optional)</label><input id="rg-state" type="text" autocomplete="address-level1"></div>
         <div class="cell"><label for="rg-zip">ZIP (optional)</label><input id="rg-zip" type="text" autocomplete="postal-code"></div>
       </div>
-      <button class="paybtn" id="regbtn" type="button" style="margin-top:20px">Show my prices &rarr;</button>
+      <button class="paybtn" id="regbtn" type="button" style="margin-top:20px">Create account &rarr;</button>
       <div class="err" id="regerr"></div>
       <p class="regswap" id="rnew-swap">Already have an account? <button type="button" class="swaplink" data-rmode="login">Log in</button></p>
     </div>
@@ -864,7 +864,7 @@
     .then(function(r){ return r.json().then(function(d){ return { ok: r.ok, d: d }; }); })
     .then(function(x){
       btn.disabled = false; btn.innerHTML = 'Log in &rarr;';
-      if(!x.ok || !x.d.prices) throw new Error((x.d && x.d.error) || 'failed');
+      if(!x.ok || !x.d.key) throw new Error((x.d && x.d.error) || 'failed');
       accept(x.d.customer || { email: email }, x.d.prices, x.d.key);
     }).catch(function(e2){
       btn.disabled = false; btn.innerHTML = 'Log in &rarr;';
@@ -892,11 +892,11 @@
       body: JSON.stringify({ customer: c, password: pw }) })
     .then(function(r){ return r.json().then(function(d){ return { ok: r.ok, d: d }; }); })
     .then(function(x){
-      btn.disabled = false; btn.innerHTML = 'Show my prices &rarr;';
-      if(!x.ok || !x.d.prices) throw new Error((x.d && x.d.error) || 'failed');
+      btn.disabled = false; btn.innerHTML = 'Create account &rarr;';
+      if(!x.ok || !x.d.key) throw new Error((x.d && x.d.error) || 'failed');
       accept(c, x.d.prices, x.d.key);
     }).catch(function(e2){
-      btn.disabled = false; btn.innerHTML = 'Show my prices &rarr;';
+      btn.disabled = false; btn.innerHTML = 'Create account &rarr;';
       var m = String(e2.message || '');
       err.textContent = (m && m !== 'failed') ? m : 'Could not create the account — please try again, or write to lumiashades@gmail.com.';
       err.classList.add('on');

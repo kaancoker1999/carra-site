@@ -68,7 +68,9 @@ Excels (`tools/*.local.*` are gitignored for exactly that reason).
 - `assets/mira.js` (module) + `assets/design-chat-core.js` (catalogue, size rules) + `assets/design-chat-brain.js`
   (how typed messages are read). Loaded by the four product pages after shopkit.js; it drives the shop only through
   the `window.LUMIA_SHOP` hooks in shopkit.js (snapshot / configure / addLines / quote / signedIn / config / sendMessage).
-- Shown only to people with an account (or an admin signed in to the panel): `gate()` in mira.js.
+- The owner's own tool (owner, 2026-12-02): on the live site only an admin session with the `accounts` permission
+  (the owner) sees it — `allowed()` in mira.js, `LUMIA_SHOP.owner()` / `tryOwner` (GET /api/admin/me) in shopkit.js.
+  On localhost (the preview) any account still sees it.
 - Replies are written rules — there is no AI route on the live site. "Talk to a person" posts to
   `/api/home/thread` (a conversation in the account's Messages and in the admin Messages tab).
 - Its own language packs (EN / ES / FR: `UI`, `SAY` in mira.js; `VAL_*`, `ANSWERS` and the word lists in
@@ -95,6 +97,11 @@ Excels (`tools/*.local.*` are gitignored for exactly that reason).
   A dealer can also carry per-product overrides (`mults: {roman: 1.3, ...}`) that beat the
   account-level `mult` for that product; set via POST /api/admin/dealer-mult with `product`.
   Arches never carry their own level — they always follow cellular's (same honeycomb material).
+- Prices are dealer-only (owner, 2026-12-02). LUMIA Home accounts (the shop on the product pages) never get
+  prices: /api/home/register + /signin return `prices: null`; /api/home/order drops line prices and is always a
+  quote request unless it comes from an admin session (shopkit sends the admin key). LUMIA prices a quote in the
+  admin panel (Home orders) and the customer pays from track.html. Retail prices reach only an admin session
+  (/api/admin/retail-prices). The Google feed stays off (`PUBLIC_FEED = false`).
 
 ## Conventions
 - American spelling ("motorized", "aluminum"). Cream background tokens --paper/--paper2.
